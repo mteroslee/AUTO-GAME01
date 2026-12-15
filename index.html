@@ -35,14 +35,14 @@
             太初長生錄：因果編年史
           </h1>
           <p class="text-[11px] sm:text-xs text-slate-400">
-            圖像化演武畫境・一分鐘六十回合自動推演・三界十五階因果輪迴
+            全圖形化仙途演武畫境・一秒鐘一回合自動推演・三界十五階因果輪迴
           </p>
         </div>
       </div>
 
       <div class="flex flex-wrap items-center gap-2">
         <button id="btn-auto-play" onclick="toggleAutoPlay()" class="px-3.5 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/50 text-amber-200 text-xs sm:text-sm font-bold transition shadow-md">
-          ▶️ 自動推演 (1分鐘60回合)
+          ▶️ 自動推演 (1秒1回合)
         </button>
         <button onclick="openSaveModal()" class="px-3 py-2 rounded-xl bg-slate-800/80 hover:bg-slate-700 border border-slate-600/60 text-slate-200 text-xs sm:text-sm font-semibold transition">
           💾 天道存檔
@@ -182,10 +182,10 @@
       <!-- 動態圖像化演武畫境 -->
       <section class="rounded-2xl bg-slate-900/90 border border-amber-500/30 p-3 shadow-2xl overflow-hidden">
         <div class="flex items-center justify-between mb-2 px-1">
-          <span class="font-serif-tc text-sm font-bold text-amber-300">🌌 仙途演武畫境（即時動態演化）</span>
+          <span class="font-serif-tc text-sm font-bold text-amber-300">🌌 仙途演武畫境（全圖形化即時動態）</span>
           <span id="ui-canvas-status" class="text-xs text-slate-300">神遊太虛・靈氣氤氳</span>
         </div>
-        <div id="canvas-wrapper" class="w-full h-56 sm:h-64 rounded-xl overflow-hidden border border-slate-800 relative bg-slate-950">
+        <div id="canvas-wrapper" class="w-full h-64 sm:h-72 rounded-xl overflow-hidden border border-slate-800 relative bg-slate-950">
           <canvas id="immortal-canvas" class="block w-full h-full"></canvas>
         </div>
       </section>
@@ -974,6 +974,7 @@
       if (feedbackMoney > 0 || feedbackMana > 0) {
         state.money += feedbackMoney;
         gainMana(feedbackMana);
+        triggerFeedbackStreamFx(feedbackMoney, feedbackMana);
       }
 
       // 2. 光陰流轉
@@ -1279,7 +1280,7 @@
       state.power = Math.floor(sum * trPct);
     }
 
-    // ==================== 自動推演 (一分鐘60回合 / 1秒1季) ====================
+    // ==================== 自動推演 (一秒鐘一回合 / 1秒1季) ====================
     window.toggleAutoPlay = function toggleAutoPlay(forceStop = false) {
       const btn = document.getElementById('btn-auto-play');
       if (forceStop || autoPlayTimer) {
@@ -1288,7 +1289,7 @@
           autoPlayTimer = null;
         }
         if (btn) {
-          btn.innerHTML = '▶️ 自動推演 (1分鐘60回合)';
+          btn.innerHTML = '▶️ 自動推演 (1秒1回合)';
           btn.classList.remove('bg-rose-600/30', 'border-rose-400', 'text-rose-200');
           btn.classList.add('bg-amber-500/20', 'border-amber-400/50', 'text-amber-200');
         }
@@ -1303,11 +1304,11 @@
       }
 
       if (btn) {
-        btn.innerHTML = '⏸️ 暫停推演 (1秒/季)';
+        btn.innerHTML = '⏸️ 暫停推演 (1秒1回合)';
         btn.classList.remove('bg-amber-500/20', 'border-amber-400/50', 'text-amber-200');
         btn.classList.add('bg-rose-600/30', 'border-rose-400', 'text-rose-200');
       }
-      showToast('已啟動自動推演：一分鐘 60 回合（每 1 秒自動推進一季）！', 'info');
+      showToast('已啟動自動推演：一秒鐘一回合（每 1 秒自動推進一季）！', 'info');
 
       autoPlayTimer = setInterval(() => {
         if (!state || state.lifespan <= 0 || state.stageIdx >= STAGES.length - 1) {
@@ -1605,10 +1606,11 @@
       const container = document.getElementById('toast-container');
       if (!container) return;
       const div = document.createElement('div');
-      const color = type === 'warn'
-        ? 'bg-rose-950/95 border-rose-500 text-rose-200'
-        : 'bg-slate-900/95 border-amber-400/60 text-amber-200';
-      div.className = `px-3.5 py-2.5 rounded-xl border shadow-xl text-xs font-semibold transition-all duration-300 ${color}`;
+      const styleMap = {
+        info: 'bg-slate-900/95 border-amber-400/60 text-amber-200',
+        warn: 'bg-rose-950/95 border-rose-400/60 text-rose-200'
+      };
+      div.className = `px-3.5 py-2.5 rounded-xl border text-xs font-semibold shadow-xl backdrop-blur-md transition-all ${styleMap[type] || styleMap.info}`;
       div.textContent = msg;
       container.appendChild(div);
       setTimeout(() => {
@@ -1619,40 +1621,37 @@
 
     function renderAll() {
       if (!state) return;
-      const curRealm = REALMS[state.realmIdx];
-      const maxMana = getMaxMana();
-      const pct = Math.min(100, Math.floor((state.mana / maxMana) * 100));
 
       document.getElementById('ui-dao-name').textContent = state.daoName;
       document.getElementById('ui-reincarnation-badge').textContent = `第 ${state.reincarnation} 世`;
-      document.getElementById('ui-realm-badge').textContent = curRealm.name;
+      document.getElementById('ui-realm-badge').textContent = REALMS[state.realmIdx].name;
       document.getElementById('ui-origin-summary').textContent =
         `背景：${state.bg.name} ｜ 靈根：${state.root.name} ｜ 體質：${state.physique.name}`;
       document.getElementById('ui-treasure-summary').textContent =
         `先天至寶：${state.treasure.name}（${state.treasure.desc}）`;
 
+      const maxMana = getMaxMana();
+      const pct = Math.min(100, Math.floor((state.mana / maxMana) * 100));
       document.getElementById('ui-stage-name').textContent = getDisplayStageName();
       document.getElementById('ui-mana-text').textContent = `${state.mana.toLocaleString()} / ${maxMana.toLocaleString()} (${pct}%)`;
       document.getElementById('ui-mana-bar').style.width = `${pct}%`;
 
-      const year = Math.floor((state.turn - 1) / 4) + 1;
-      const season = SEASONS[(state.turn - 1) % 4];
+      const seasonName = SEASONS[(state.turn - 1) % 4];
+      const yearNum = Math.floor((state.turn - 1) / 4) + 1;
       document.getElementById('ui-time-text').textContent =
-        `太初 ${year} 年・${season}（第 ${state.turn} 季）｜ 壽元 ${state.age} / ${state.maxAge} 歲`;
+        `太初 ${yearNum} 年・${seasonName}（第 ${state.turn} 季）｜ 壽元 ${state.age} / ${state.maxAge} 歲`;
 
-      // 破境與飛昇按鈕
       const btnBreak = document.getElementById('btn-breakthrough');
       if (state.subLayer >= 10 && state.mana >= maxMana && state.stageIdx < STAGES.length - 1) {
         btnBreak.classList.remove('hidden');
-        btnBreak.textContent = `⚡ 突破至【${STAGES[state.stageIdx + 1]}】`;
       } else {
         btnBreak.classList.add('hidden');
       }
 
       const btnAscend = document.getElementById('btn-ascend');
+      const curRealm = REALMS[state.realmIdx];
       if (state.realmIdx < REALMS.length - 1 && state.stageIdx >= curRealm.minStageToLeave) {
         btnAscend.classList.remove('hidden');
-        btnAscend.textContent = `🌌 飛昇${REALMS[state.realmIdx + 1].name.split('・')[0]}`;
       } else {
         btnAscend.classList.add('hidden');
       }
@@ -1667,104 +1666,119 @@
       document.getElementById('ui-money').textContent = state.money.toLocaleString();
       document.getElementById('ui-pills').textContent = state.craftInv.pill || 0;
 
-      // 渲染先天八藝
+      // 先天八藝網格
       document.getElementById('ui-arts-grid').innerHTML = Object.entries(EIGHT_ARTS_META).map(([k, m]) => {
-        const isPri = state.primaryArt === k;
+        const isPrimary = state.primaryArt === k;
         return `
-          <div class="rounded-xl p-1.5 border text-center ${isPri ? 'bg-amber-500/20 border-amber-400/60 text-amber-200 font-bold' : 'bg-slate-950/70 border-slate-800 text-slate-300'}">
-            <div>${m.name}${isPri ? '★' : ''}</div>
+          <div class="rounded-lg p-1.5 border text-center ${
+            isPrimary ? 'bg-amber-500/20 border-amber-400/60 text-amber-200 font-bold' : 'bg-slate-950/70 border-slate-800 text-slate-300'
+          }">
+            <div>${m.name}${isPrimary ? '★' : ''}</div>
             <div class="text-[11px] text-emerald-300">Lv.${state.arts[k] || 1}</div>
           </div>
         `;
       }).join('');
 
-      // 渲染庫存變現按鈕
-      const invEntries = Object.entries(EIGHT_ARTS_META).filter(([k, m]) => (state.craftInv[m.productKey] || 0) > 0);
+      // 八藝庫存一鍵變現
+      const invEntries = Object.entries(EIGHT_ARTS_META).filter(([, m]) => (state.craftInv[m.productKey] || 0) > 0);
       document.getElementById('ui-craft-inv').innerHTML = invEntries.length === 0
-        ? `<span class="text-[11px] text-slate-500">暫無八藝產出庫存（點擊「專心修煉主修」產出變現）</span>`
-        : invEntries.map(([k, m]) => {
+        ? `<span class="text-slate-500 text-[11px]">暫無八藝產出庫存，點擊「專心修煉主修」即可煉製變現</span>`
+        : invEntries.map(([, m]) => {
             const qty = state.craftInv[m.productKey];
-            const price = Math.floor(m.basePrice * Math.pow(2.2, state.stageIdx));
             return `
-              <button onclick="sellCraftItem('${m.productKey}')" class="px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/40 text-amber-200 text-[11px] font-semibold">
-                💰 售出${m.productName} x${qty} (+${qty * price})
+              <button onclick="sellCraftItem('${m.productKey}')" class="px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/40 text-amber-200 text-[11px]">
+                💰 售出 ${m.productName} x${qty}
               </button>
             `;
           }).join('');
 
-      // 渲染裝備欄
+      // 隨身法寶裝備
       document.getElementById('ui-equip-list').innerHTML = Object.entries(EQUIP_SLOTS).map(([k, label]) => {
         const eq = state.equipped[k];
         return `
-          <div class="rounded-xl bg-slate-950/70 border border-slate-800 px-2.5 py-1.5 flex items-center justify-between">
-            <span class="text-slate-400">${label}：</span>
-            <span class="font-semibold ${eq ? 'text-amber-200' : 'text-slate-600'}">${eq ? `${eq.name} (+${eq.refine || 1})` : '空缺'}</span>
+          <div class="rounded-xl bg-slate-950/75 border border-slate-800 px-2.5 py-2 flex items-center justify-between gap-1">
+            <div>
+              <div class="text-[10px] text-slate-400">${label}</div>
+              <div class="font-semibold text-amber-200">${eq ? `${eq.name} (+${eq.refine || 1})` : '空缺'}</div>
+            </div>
+            ${eq ? `<span class="text-[10px] text-rose-300">+${eq.power}</span>` : ''}
           </div>
         `;
       }).join('');
 
-      // 渲染道法神通欄
+      // 道藏神通列表
       document.getElementById('ui-skill-list').innerHTML = Object.entries(SKILL_SLOTS).map(([k, label]) => {
         const sk = state.equippedSkills[k];
         if (!sk) {
-          return `<div class="rounded-xl bg-slate-950/50 border border-slate-800/70 px-2.5 py-1.5 text-slate-600">${label}：尚未參悟</div>`;
+          return `
+            <div class="rounded-xl bg-slate-950/60 border border-slate-800/80 px-2.5 py-1.5 text-slate-500 flex justify-between">
+              <span>${label}：尚未參悟</span>
+            </div>
+          `;
         }
+        const cost = getSkillStudyCost(sk);
         const isMax = (sk.level || 1) >= 10;
         return `
-          <div class="rounded-xl bg-slate-950/70 border border-slate-800 px-2.5 py-1.5 flex items-center justify-between gap-2">
+          <div class="rounded-xl bg-slate-950/75 border border-slate-800 px-2.5 py-1.5 flex items-center justify-between gap-2">
             <div>
               <span class="text-slate-400">${label}：</span>
-              <span class="font-bold text-sky-200">《${sk.name}》</span>
-              <span class="text-[11px] ${isMax ? 'text-amber-300 font-bold' : 'text-emerald-300'}">Lv.${sk.level || 1}${isMax ? ' 圓滿' : ''}</span>
+              <span class="font-semibold text-sky-200">《${sk.name}》</span>
+              <span class="text-amber-300 font-bold ml-1">Lv.${sk.level || 1}${isMax ? ' (圓滿)' : ''}</span>
             </div>
-            ${!isMax ? `<button onclick="studySkill('${k}')" class="px-2 py-0.5 rounded-lg bg-sky-500/20 hover:bg-sky-500/35 border border-sky-400/40 text-sky-200 text-[11px]">📖 研習</button>` : ''}
+            ${!isMax ? `
+              <button onclick="studySkill('${k}')" class="px-2 py-0.5 rounded-lg bg-sky-500/20 hover:bg-sky-500/35 border border-sky-400/40 text-sky-200 text-[11px] shrink-0">
+                📖 研習 (${cost.mana}修/${cost.money}石)
+              </button>
+            ` : `<span class="text-[11px] text-emerald-400">返璞歸真</span>`}
           </div>
         `;
       }).join('');
 
-      // 渲染道侶 (1~3位) 與弟子 (2~10位) — 依 15 大階層換算
+      // 道侶 (1~3位) 與弟子 (2~10位)
       document.getElementById('ui-companions-box').innerHTML = state.companions.map(c => `
-        <div class="rounded-xl bg-pink-950/20 border border-pink-500/30 px-2.5 py-1.5 flex items-center justify-between">
-          <span class="font-bold text-pink-200">💞 ${c.name} <span class="text-[11px] font-normal text-pink-300/80">(${c.title})</span></span>
+        <div class="rounded-xl bg-pink-950/25 border border-pink-500/30 px-2.5 py-1.5 flex items-center justify-between">
+          <div>
+            <span class="font-bold text-pink-200">💞 ${c.name}</span>
+            <span class="text-[11px] text-pink-400 ml-1">(${c.title})</span>
+          </div>
           <span class="text-amber-200 font-semibold">${format15StageLevel(c.totalLevel)}</span>
         </div>
       `).join('');
 
       document.getElementById('ui-disciples-box').innerHTML = state.disciples.map(d => `
-        <div class="rounded-xl bg-cyan-950/20 border border-cyan-500/25 px-2.5 py-1.5 flex items-center justify-between">
-          <span class="text-cyan-200 font-semibold">🎓 ${d.name}</span>
+        <div class="rounded-xl bg-cyan-950/25 border border-cyan-500/30 px-2.5 py-1.5 flex items-center justify-between">
+          <span class="font-semibold text-cyan-200">🎓 ${d.name}</span>
           <span class="text-emerald-300 text-[11px]">${format15StageLevel(d.totalLevel)}</span>
         </div>
       `).join('');
 
-      // 渲染週期倒數提示
-      const next30 = 30 - (state.turn % 30);
-      const next40 = 40 - (state.turn % 40);
-      const next50 = 50 - (state.turn % 50);
+      // 當季六方因果抉擇
+      const nextPillTurn = 30 - (state.turn % 30);
       document.getElementById('ui-cycle-hint').textContent =
-        `全資賜丹：${next30}季 ｜ 雙修：${next40}季 ｜ 關心弟子+新功法：${next50}季`;
+        `距下一次全資賜丹：${nextPillTurn} 季 ｜ 宿敵：${state.nemeses.length} 人`;
+      document.getElementById('ui-nemesis-count').textContent = `宿敵名錄：${state.nemeses.length} 人`;
 
-      // 渲染當季 6 項因果抉擇
-      document.getElementById('ui-choices-grid').innerHTML = state.currentChoices.map((c, i) => `
-        <button onclick="executeSeasonChoice(${i})"
-          class="text-left p-3 rounded-2xl bg-slate-950/80 hover:bg-amber-500/15 border border-slate-800 hover:border-amber-400/50 transition group">
-          <div class="font-bold text-xs sm:text-sm text-amber-200 group-hover:text-amber-300">${c.title}</div>
-          <div class="text-[11px] text-slate-400 mt-1">${c.desc}</div>
+      document.getElementById('ui-choices-grid').innerHTML = state.currentChoices.map((c, idx) => `
+        <button onclick="executeSeasonChoice(${idx})"
+          class="text-left p-3 rounded-2xl bg-slate-950/80 hover:bg-slate-800/90 border border-slate-800 hover:border-amber-400/50 transition group">
+          <div class="font-serif-tc font-bold text-sm text-amber-200 group-hover:text-amber-300">${c.title}</div>
+          <div class="text-xs text-slate-400 mt-1">${c.desc}</div>
         </button>
       `).join('');
 
-      // 渲染編年紀事與宿敵數量
-      document.getElementById('ui-nemesis-count').textContent = `宿敵名錄：${state.nemeses.length} 人`;
+      // 太初編年紀事
       document.getElementById('ui-chronicle-log').innerHTML = state.logs.map(item => `
-        <div class="p-2.5 rounded-xl bg-slate-950/75 border border-slate-800/80 text-slate-200 leading-relaxed">
-          <span class="text-[11px] text-amber-400/80 font-mono mr-1.5">[第${item.turn}季]</span>${item.text}
+        <div class="rounded-xl bg-slate-950/70 border border-slate-800/80 px-3 py-2 text-slate-200 leading-relaxed">
+          <span class="text-amber-400/90 font-mono text-[11px] mr-1.5">[第${item.turn}季]</span>${item.text}
         </div>
       `).join('');
     }
 
-    // ==================== 動態圖像化演武畫境 Canvas 引擎 ====================
+    // ==================== 動態圖像化演武畫境 Canvas 引擎 (全圖形化角色/陣法/流光) ====================
     let canvasFxQueue = [];
     let canvasParticles = [];
+    let feedbackStreams = [];
+    let activeEnemyGhost = null;
 
     function triggerCanvasFx(type, label) {
       const colors = {
@@ -1781,8 +1795,94 @@
         color: colors[type] || '#fbbf24',
         life: 1.0
       });
+      if (type === 'battle') {
+        activeEnemyGhost = { life: 1.0, label };
+      }
       const statusEl = document.getElementById('ui-canvas-status');
       if (statusEl) statusEl.textContent = `✨ ${label}`;
+    }
+
+    function triggerFeedbackStreamFx(money, mana) {
+      for (let i = 0; i < 6; i++) {
+        feedbackStreams.push({
+          fromLeft: i % 2 === 0,
+          progress: 0,
+          speed: 0.025 + Math.random() * 0.015,
+          isGold: i % 2 === 0
+        });
+      }
+    }
+
+    function drawImmortalCharacter(ctx, x, y, scale, robeColor, hairColor, isFemale, stageIdx, tick) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(scale, scale);
+
+      // 腳下祥雲 / 御劍光底
+      const cloudGrad = ctx.createRadialGradient(0, 26, 2, 0, 26, 26);
+      cloudGrad.addColorStop(0, 'rgba(253, 224, 71, 0.55)');
+      cloudGrad.addColorStop(1, 'rgba(56, 189, 248, 0)');
+      ctx.fillStyle = cloudGrad;
+      ctx.beginPath();
+      ctx.ellipse(0, 26, 26, 7, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 飄逸長髮 / 披風
+      ctx.fillStyle = hairColor;
+      ctx.beginPath();
+      ctx.moveTo(-7, -18);
+      ctx.quadraticCurveTo(-16 + Math.sin(tick * 3) * 3, 2, -12, 20);
+      ctx.lineTo(12, 20);
+      ctx.quadraticCurveTo(16 + Math.sin(tick * 3) * 3, 2, 7, -18);
+      ctx.closePath();
+      ctx.fill();
+
+      // 仙袍廣袖身體
+      ctx.fillStyle = robeColor;
+      ctx.beginPath();
+      ctx.moveTo(0, -10);
+      ctx.lineTo(-18, 22);
+      ctx.lineTo(18, 22);
+      ctx.closePath();
+      ctx.fill();
+
+      // 金邊道紋
+      ctx.strokeStyle = '#fde047';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(0, -9);
+      ctx.lineTo(-5, 21);
+      ctx.moveTo(0, -9);
+      ctx.lineTo(5, 21);
+      ctx.stroke();
+
+      // 頭部與臉龐
+      ctx.fillStyle = '#fde68a';
+      ctx.beginPath();
+      ctx.arc(0, -17, 7.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 仙冠 / 髮簪
+      ctx.fillStyle = isFemale ? '#f472b6' : '#fbbf24';
+      if (isFemale) {
+        ctx.beginPath();
+        ctx.arc(-6, -22, 2.5, 0, Math.PI * 2);
+        ctx.arc(6, -22, 2.5, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        ctx.fillRect(-3.5, -26, 7, 3.5);
+      }
+
+      // 高階元神光環
+      if (stageIdx >= 3) {
+        ctx.strokeStyle = 'rgba(251, 191, 36, 0.75)';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.arc(0, -17, 12, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      ctx.restore();
     }
 
     function initCanvasEngine() {
@@ -1791,7 +1891,7 @@
       if (!canvas || !wrapper) return;
       const ctx = canvas.getContext('2d');
 
-      for (let i = 0; i < 45; i++) {
+      for (let i = 0; i < 55; i++) {
         canvasParticles.push({
           x: Math.random(),
           y: Math.random(),
@@ -1816,27 +1916,38 @@
         const rIdx = state ? state.realmIdx : 0;
         const sIdx = state ? state.stageIdx : 0;
 
-        // 1. 界域背景漸層 (下界青峰 / 靈界紫霞 / 真仙界星河)
+        // 1. 界域背景漸層與日輪/星月
         const grad = ctx.createLinearGradient(0, 0, 0, h);
         if (rIdx === 0) {
-          grad.addColorStop(0, '#071921');
-          grad.addColorStop(1, '#0f293a');
+          grad.addColorStop(0, '#071b24');
+          grad.addColorStop(1, '#103142');
         } else if (rIdx === 1) {
-          grad.addColorStop(0, '#190b2e');
-          grad.addColorStop(1, '#2e1049');
+          grad.addColorStop(0, '#1c0c36');
+          grad.addColorStop(1, '#341254');
         } else {
-          grad.addColorStop(0, '#1c1205');
-          grad.addColorStop(1, '#362107');
+          grad.addColorStop(0, '#211505');
+          grad.addColorStop(1, '#422808');
         }
         ctx.fillStyle = grad;
         ctx.fillRect(0, 0, w, h);
 
-        // 2. 遠山雲海剪影
-        ctx.fillStyle = rIdx === 0 ? 'rgba(16, 185, 129, 0.12)' : rIdx === 1 ? 'rgba(168, 85, 247, 0.15)' : 'rgba(245, 158, 11, 0.16)';
+        // 仙輪大日 / 太陰月華
+        const sunX = w * 0.82;
+        const sunY = h * 0.22;
+        const sunGrad = ctx.createRadialGradient(sunX, sunY, 4, sunX, sunY, 38);
+        sunGrad.addColorStop(0, rIdx === 2 ? 'rgba(253, 224, 71, 0.9)' : 'rgba(248, 250, 252, 0.75)');
+        sunGrad.addColorStop(1, 'rgba(253, 224, 71, 0)');
+        ctx.fillStyle = sunGrad;
+        ctx.beginPath();
+        ctx.arc(sunX, sunY, 38, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 2. 遠山與浮空仙島
+        ctx.fillStyle = rIdx === 0 ? 'rgba(16, 185, 129, 0.14)' : rIdx === 1 ? 'rgba(168, 85, 247, 0.16)' : 'rgba(245, 158, 11, 0.18)';
         ctx.beginPath();
         ctx.moveTo(0, h);
-        for (let x = 0; x <= w; x += 20) {
-          const y = h * 0.72 + Math.sin(x * 0.012 + tick * 0.3) * 14 + Math.cos(x * 0.025) * 8;
+        for (let x = 0; x <= w; x += 18) {
+          const y = h * 0.74 + Math.sin(x * 0.012 + tick * 0.25) * 14 + Math.cos(x * 0.025) * 8;
           ctx.lineTo(x, y);
         }
         ctx.lineTo(w, h);
@@ -1855,72 +1966,130 @@
           ctx.fill();
         });
 
-        // 4. 中央修士法身與護體功德仙輪
         const cx = w * 0.5;
-        const cy = h * 0.52 + Math.sin(tick * 1.6) * 5;
+        const cy = h * 0.54 + Math.sin(tick * 1.6) * 4;
 
-        // 護體功德仙輪 (隨大階層增加光環層數)
-        const rings = Math.min(5, 1 + Math.floor(sIdx / 3));
-        for (let r = 0; r < rings; r++) {
-          ctx.strokeStyle = `rgba(251, 191, 36, ${0.28 - r * 0.04})`;
-          ctx.lineWidth = 1.8;
+        // 4. 腳下旋轉護山八卦大陣
+        ctx.save();
+        ctx.translate(cx, cy + 24);
+        ctx.scale(1, 0.36);
+        ctx.rotate(tick * 0.5);
+        ctx.strokeStyle = 'rgba(251, 191, 36, 0.35)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(0, 0, 56 + sIdx * 2, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(0, 0, 38, 0, Math.PI * 2);
+        ctx.stroke();
+        for (let k = 0; k < 8; k++) {
+          const a = (k * Math.PI) / 4;
           ctx.beginPath();
-          ctx.arc(cx, cy - 8, 28 + r * 11 + Math.sin(tick * 2 + r) * 2, 0, Math.PI * 2);
+          ctx.moveTo(Math.cos(a) * 38, Math.sin(a) * 38);
+          ctx.lineTo(Math.cos(a) * (56 + sIdx * 2), Math.sin(a) * (56 + sIdx * 2));
           ctx.stroke();
         }
+        ctx.restore();
 
-        // 環繞飛劍
-        const swords = Math.min(8, 1 + Math.floor(sIdx / 2));
+        // 5. 環繞飛劍陣 (繪製真實小飛劍圖形)
+        const swords = Math.min(10, 1 + Math.floor(sIdx / 1.5));
         for (let s = 0; s < swords; s++) {
-          const ang = tick * 1.4 + (s * Math.PI * 2) / swords;
-          const sx = cx + Math.cos(ang) * 52;
-          const sy = cy + Math.sin(ang) * 22;
+          const ang = tick * 1.5 + (s * Math.PI * 2) / swords;
+          const sx = cx + Math.cos(ang) * 64;
+          const sy = cy + Math.sin(ang) * 20;
+          ctx.save();
+          ctx.translate(sx, sy);
+          ctx.rotate(ang + Math.PI / 2);
           ctx.fillStyle = '#fde047';
           ctx.beginPath();
-          ctx.arc(sx, sy, 3.2, 0, Math.PI * 2);
+          ctx.moveTo(0, -8);
+          ctx.lineTo(2.5, 4);
+          ctx.lineTo(-2.5, 4);
+          ctx.closePath();
           ctx.fill();
+          ctx.restore();
         }
 
-        // 修士法身光影
-        ctx.fillStyle = '#fef08a';
-        ctx.beginPath();
-        ctx.arc(cx, cy - 14, 9, 0, Math.PI * 2); // 頭像
-        ctx.fill();
+        // 6. 中央主角仙俠人物繪製
+        const mainRobe = rIdx === 2 ? '#d97706' : rIdx === 1 ? '#7e22ce' : '#0284c7';
+        drawImmortalCharacter(ctx, cx, cy, 1.15, mainRobe, '#1e293b', false, sIdx, tick);
+        if (state) {
+          ctx.font = 'bold 11px "Noto Serif TC", sans-serif';
+          ctx.fillStyle = '#fef08a';
+          ctx.textAlign = 'center';
+          ctx.fillText(`${state.daoName}・${STAGES[sIdx]}`, cx, cy + 44);
+        }
 
-        ctx.fillStyle = rIdx === 2 ? '#f59e0b' : rIdx === 1 ? '#c084fc' : '#38bdf8';
-        ctx.beginPath();
-        ctx.moveTo(cx, cy - 4);
-        ctx.lineTo(cx - 16, cy + 22);
-        ctx.lineTo(cx + 16, cy + 22);
-        ctx.closePath();
-        ctx.fill();
-
-        // 5. 道侶與弟子隨行光影
+        // 7. 左側道侶群像 (1~3位) 與右側弟子群像 (2~10位)
         if (state) {
           state.companions.forEach((c, idx) => {
-            const ox = cx - 65 - idx * 24;
-            const oy = cy + 10 + Math.sin(tick * 1.5 + idx) * 3;
-            ctx.fillStyle = '#f472b6';
-            ctx.beginPath();
-            ctx.arc(ox, oy, 5.5, 0, Math.PI * 2);
-            ctx.fill();
+            const ox = cx - 88 - idx * 34;
+            const oy = cy + 12 + Math.sin(tick * 1.5 + idx) * 3;
+            drawImmortalCharacter(ctx, ox, oy, 0.78, '#db2777', '#31102f', true, Math.floor((c.totalLevel - 1) / 10), tick + idx);
+            ctx.font = '10px "Noto Serif TC", sans-serif';
+            ctx.fillStyle = '#fbcfe8';
+            ctx.textAlign = 'center';
+            ctx.fillText(c.name, ox, oy + 30);
           });
 
-          const showDisciples = Math.min(6, state.disciples.length);
+          const showDisciples = Math.min(8, state.disciples.length);
           for (let d = 0; d < showDisciples; d++) {
-            const dx = cx + 62 + (d % 3) * 20;
-            const dy = cy + 6 + Math.floor(d / 3) * 16 + Math.cos(tick * 1.5 + d) * 2;
-            ctx.fillStyle = '#34d399';
-            ctx.beginPath();
-            ctx.arc(dx, dy, 4.2, 0, Math.PI * 2);
-            ctx.fill();
+            const dx = cx + 86 + (d % 4) * 28;
+            const dy = cy + 6 + Math.floor(d / 4) * 28 + Math.cos(tick * 1.5 + d) * 2;
+            drawImmortalCharacter(ctx, dx, dy, 0.62, '#059669', '#0f172a', d % 2 === 1, Math.floor((state.disciples[d].totalLevel - 1) / 10), tick + d);
+          }
+          if (state.disciples.length > 0) {
+            ctx.font = '10px "Noto Serif TC", sans-serif';
+            ctx.fillStyle = '#a7f3d0';
+            ctx.textAlign = 'center';
+            ctx.fillText(`門下弟子(${state.disciples.length}人)`, cx + 125, cy + 56);
           }
         }
 
-        // 6. 行動特效與浮動戰報文字
+        // 8. 每季反哺流光特效 (從道侶與弟子飛向主角)
+        for (let i = feedbackStreams.length - 1; i >= 0; i--) {
+          const st = feedbackStreams[i];
+          st.progress += st.speed;
+          if (st.progress >= 1) {
+            feedbackStreams.splice(i, 1);
+            continue;
+          }
+          const startX = st.fromLeft ? cx - 95 : cx + 95;
+          const startY = cy + 10;
+          const curX = startX + (cx - startX) * st.progress;
+          const curY = startY + (cy - 10 - startY) * st.progress - Math.sin(st.progress * Math.PI) * 26;
+          ctx.fillStyle = st.isGold ? '#fbbf24' : '#38bdf8';
+          ctx.beginPath();
+          ctx.arc(curX, curY, 3.2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // 9. 宿敵交鋒魔影
+        if (activeEnemyGhost) {
+          activeEnemyGhost.life -= 0.015;
+          if (activeEnemyGhost.life <= 0) {
+            activeEnemyGhost = null;
+          } else {
+            ctx.save();
+            ctx.globalAlpha = activeEnemyGhost.life;
+            const ex = cx + 65;
+            const ey = cy - 26;
+            drawImmortalCharacter(ctx, ex, ey, 0.95, '#991b1b', '#09090b', false, sIdx, tick * 2);
+            // 飛劍對轟光束
+            ctx.strokeStyle = '#fb7185';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.moveTo(cx + 12, cy - 10);
+            ctx.lineTo(ex - 12, ey);
+            ctx.stroke();
+            ctx.restore();
+          }
+        }
+
+        // 10. 行動特效光波與浮動戰報文字
         for (let i = canvasFxQueue.length - 1; i >= 0; i--) {
           const fx = canvasFxQueue[i];
-          fx.life -= 0.018;
+          fx.life -= 0.016;
           if (fx.life <= 0) {
             canvasFxQueue.splice(i, 1);
             continue;
@@ -1930,13 +2099,13 @@
           ctx.strokeStyle = fx.color;
           ctx.lineWidth = 2.5;
           ctx.beginPath();
-          ctx.arc(cx, cy, (1 - fx.life) * 95 + 15, 0, Math.PI * 2);
+          ctx.arc(cx, cy, (1 - fx.life) * 95 + 18, 0, Math.PI * 2);
           ctx.stroke();
 
           ctx.font = 'bold 14px "Noto Serif TC", sans-serif';
           ctx.fillStyle = fx.color;
           ctx.textAlign = 'center';
-          ctx.fillText(fx.label, cx, cy - 42 - (1 - fx.life) * 28);
+          ctx.fillText(fx.label, cx, cy - 48 - (1 - fx.life) * 26);
           ctx.restore();
         }
 

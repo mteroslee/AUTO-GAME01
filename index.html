@@ -785,6 +785,20 @@
       }
     }
 
+    // 鐵律守衛：無論何時，道侶與弟子的境界絕對不可高於主角，超標部分全數化為修為與靈石灌回主角
+    function enforceFollowersBelowHero() {
+      if (!state) return;
+      const overflowBag = { excessLevels: 0 };
+      state.companions.forEach(c => clampFollowerLevelAndOverflow(c, overflowBag));
+      state.disciples.forEach(d => clampFollowerLevelAndOverflow(d, overflowBag));
+      if (overflowBag.excessLevels > 0) {
+        const backMana = Math.floor(overflowBag.excessLevels * 35 * Math.pow(2.3, state.stageIdx));
+        const backMoney = Math.floor(overflowBag.excessLevels * 45 * Math.pow(1.9, state.stageIdx));
+        state.money += backMoney;
+        gainMana(backMana);
+      }
+    }
+
     function levelToStageText(totalLv) {
       const clamped = Math.max(1, Math.min(150, Math.floor(totalLv || 1)));
       const sIdx = Math.min(STAGES.length - 1, Math.floor((clamped - 1) / 10));
@@ -1121,6 +1135,7 @@
       }
 
       advanceSeasonMilestones();
+      enforceFollowersBelowHero();
       generateSeasonChoices();
       recalcTotalPower();
       renderAll();
@@ -1128,6 +1143,9 @@
 
     // ==================== 5. 每季時間流轉與週期里程碑 ====================
     function advanceSeasonMilestones() {
+      state.turn += 1;
+      state.age = Math.floor(16 + (state.turn - 1) * 0.25);
+
       // 每 30 回合：把全部的錢換成靈丹交給道侶與弟子提升等級（超過主角修為則壓境並將溢出資源灌回主角）
       if (state.turn % 30 === 0 && state.money > 0) {
         const spent = state.money;
@@ -1361,20 +1379,32 @@
     function runAutoTurnStep() {
       if (!state || state.stageIdx >= STAGES.length - 1) return;
 
+      // 0. 絕對優先檢查：若主角第 10 層法力已滿，第一時間渡劫突破大階層！
+      if (state.subLayer >= 10 && state.mana >= getMaxMana() && state.stageIdx < STAGES.length - 1) {
+        triggerManualBreakthrough();
+        return;
+      }
+
       // 確保當季五選一選項永遠齊全
       if (!Array.isArray(state.currentChoices) || state.currentChoices.length < 5) {
         generateSeasonChoices();
       }
 
-      // 每一拍都必定從「當季因果抉擇」五個選項中不斷點選並執行一項！
-      const totalChoices = state.currentChoices.length;
-      let pickedIdx = Math.floor(Math.random() * totalChoices);
-      const affordableUpgradeIdx = state.currentChoices.findIndex(
-        c => (c.type === 'equip' || c.type === 'skill') && state.money >= (c.cost || 0)
+      // 1. 以主角自身修為突破為最最高優先！
+      // 在當季五選一中，優先挑選「洞府閉關吐納(cultivate)」或「雲遊奪修為(battle)」衝刺主角修為；
+      // 若靈石充裕且能直接買到高階新神兵/新功法強化主角戰力與修煉速度，則順手換裝悟道！
+      let pickedIdx = 0; // 預設第 1 項：洞府閉關吐納（修為收益最高）
+      const upgradeIdx = state.currentChoices.findIndex(
+        c => (c.type === 'equip' || c.type === 'skill') && state.money >= (c.cost || 0) * 1.5
       );
-      if (affordableUpgradeIdx !== -1 && Math.random() < 0.6) {
-        pickedIdx = affordableUpgradeIdx;
+      if (upgradeIdx !== -1 && Math.random() < 0.35) {
+        pickedIdx = upgradeIdx;
+      } else if (Math.random() < 0.3) {
+        pickedIdx = 3; // 雲遊鬥爭歷練（兼顧奪修為與結識宿敵）
+      } else {
+        pickedIdx = 0; // 70% 全力洞府閉關吐納衝刺主角修為
       }
+
       lastAutoChosenIdx = pickedIdx;
       executeSeasonChoice(pickedIdx);
     }
@@ -1454,6 +1484,7 @@
 
     function renderAll() {
       if (!state) return;
+      enforceFollowersBelowHero();
       const maxMana = getMaxMana();
       const pct = Math.min(100, Math.floor((state.mana / maxMana) * 100));
 

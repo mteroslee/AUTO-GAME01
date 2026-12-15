@@ -213,15 +213,23 @@
 
       <!-- 動態仙途橫向捲動演武畫境 Canvas -->
       <section class="rounded-2xl bg-slate-900/90 border border-amber-500/30 overflow-hidden shadow-2xl">
-        <div class="px-4 py-2 bg-slate-950/80 border-b border-slate-800 flex items-center justify-between">
+        <div class="px-4 py-2 bg-slate-950/80 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2">
           <span class="font-serif-tc text-xs sm:text-sm font-bold text-amber-300">
-            🎨 仙途橫向遊歷畫境（SD迷你Q版・50款公仔隨機登場）
+            🎨 仙途盲盒公仔主畫境（50款精細Q版公仔隨機登場）
           </span>
-          <span id="ui-canvas-status" class="text-[11px] text-sky-300 truncate max-w-[55%]">
-            ✨ 雲遊歷練中...
-          </span>
+          <div class="flex items-center gap-1.5">
+            <button onclick="switchRandomHeroChibi()" class="px-2 py-0.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-amber-200 text-[11px] font-semibold">
+              🎲 換主角公仔
+            </button>
+            <button onclick="openChibiGalleryModal()" class="px-2 py-0.5 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/40 text-sky-200 text-[11px] font-semibold">
+              🧸 50款公仔圖鑑
+            </button>
+            <span id="ui-canvas-status" class="text-[11px] text-emerald-300 truncate max-w-[180px] sm:max-w-[230px]">
+              ✨ 雲遊歷練中...
+            </span>
+          </div>
         </div>
-        <div class="relative w-full h-56 sm:h-64 bg-slate-950">
+        <div class="relative w-full h-72 sm:h-80 bg-slate-950">
           <canvas id="immortal-canvas" class="w-full h-full block"></canvas>
         </div>
       </section>
@@ -366,6 +374,20 @@
     </div>
   </div>
 
+  <!-- 50款 Q 版盲盒公仔全圖鑑視窗 -->
+  <div id="chibi-gallery-modal" class="hidden fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div class="w-full max-w-5xl rounded-3xl bg-slate-900 border border-amber-400/50 shadow-2xl p-4 sm:p-6 my-auto max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <div>
+          <h2 class="font-serif-tc text-xl font-bold text-amber-300">🧸 太初仙途・50 款精細 Q 版盲盒公仔全圖鑑</h2>
+          <p class="text-xs text-slate-400 mt-0.5">點擊任意一款公仔即可設為當前主角形象（歷練途中 50 款亦會隨機跳出登場）</p>
+        </div>
+        <button onclick="closeChibiGalleryModal()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs text-slate-200 font-semibold">關閉</button>
+      </div>
+      <div id="chibi-gallery-grid" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 gap-3 mt-4"></div>
+    </div>
+  </div>
+
   <script>
     // ==================== 1. 核心常量與 15 大修為階層 ====================
     const STAGES = [
@@ -389,108 +411,108 @@
       mechanism:  { name: '傀儡', productKey: 'puppet',    productName: '千機機關', basePrice: 165 },
       formation:  { name: '陣法', productKey: 'array',     productName: '八卦陣盤', basePrice: 130 },
       vein:       { name: '風水', productKey: 'veinOrb',   productName: '尋脈靈珠', basePrice: 55 }
-    };
-
-    const EQUIP_SLOTS = {
-      weapon: '本命神兵',
-      armor: '護體仙衣',
-      relic1: '本命法寶（一）',
-      relic2: '本命法寶（二）',
-      mount: '靈獸坐騎'
-    };
-
-    const EQUIP_NAMES_BY_SLOT = {
-      weapon: ['青鋒劍', '玄鐵重劍', '紫霄雷劍', '太阿神劍', '誅仙劍胚', '混沌開天斧'],
-      armor:  ['粗布道袍', '流雲法衣', '玄武重鎧', '九霄霓裳', '星辰仙甲', '鴻蒙紫氣衣'],
-      relic1: ['八卦銅鏡', '乾坤葫蘆', '番天印', '混元金斗', '山河社稷圖', '造化玉碟'],
-      relic2: ['鎮魂鈴', '聚靈珠', '陰陽玉佩', '七寶妙樹', '東皇鐘影', '太初因果輪'],
-      mount:  ['青牛', '踏雪白鹿', '赤焰狻猊', '金翅大鵬', '九幽冥鳳', '太古應龍']
-    };
-
-    const SKILL_SLOTS = {
-      main: '主修心法',
-      sub: '輔修秘典',
-      move: '遁法身法',
-      attack: '攻伐神通',
-      body: '鍊體護身'
-    };
-
-    const SKILL_NAMES_BY_SLOT = {
-      main:   ['長春吐納訣', '紫氣東來訣', '太上忘情錄', '九轉玄功', '太初混元經'],
-      sub:    ['小周天星斗術', '大衍神算', '枯木逢春訣', '萬劍歸宗訣', '混沌造化典'],
-      move:   ['御風術', '縮地成寸', '金光縱地法', '鯤鵬逍遙遊', '因果瞬移訣'],
-      attack: ['烈火掌', '庚金劍氣', '紫霄神雷', '大荒囚天指', '一劍開天門'],
-      body:   ['鐵布衫', '金鐘罩', '龍象般若功', '八九玄功', '不滅金身訣']
-    };
-
-    const COMPANION_NAMES = ['蘇清雪', '慕容嫣', '洛璃仙子', '雲韻', '南宮婉', '紫霞仙子', '白淺月'];
-    const DISCIPLE_NAMES = ['林小凡', '葉靈兒', '韓立誠', '蕭炎武', '石昊天', '王林道', '陳平安', '白小純', '孟浩然', '方寒羽'];
-
-    const NEMESIS_POOL = [
-      { name: '血河魔宗少主・厲無涯', origin: '魔道天驕' },
-      { name: '荒古金翅大鵬王', origin: '太古妖族' },
-      { name: '天機閣叛徒・莫問天', origin: '邪修散仙' },
-      { name: '幽冥鬼帝・陰九幽', origin: '九幽冥府' },
-      { name: '太初聖地棄徒・葉孤城', origin: '劍道狂人' },
-      { name: '噬魂殿主・黑心老魔', origin: '域外天魔' }
-    ];
-
-    // 50 款 Q 版國風修仙盲盒公仔圖鑑（參照高馬尾劍修、水藍龍氣少主、白髮狐耳靈女、紅裙丹仙、白兜帽金面丹師、金臂老祖、萌系靈蛛等風格）
+    // 50 款 Q 版國風修仙盲盒公仔圖鑑（精細還原立體服飾、披風、異瞳、金面具、咒印、半透明水晶底座與手上法寶特效）
     const Q_CHIBI_50_STYLES = [
-      { id: 1,  name: '青鋒黑衣劍修', robe: '#1e293b', trim: '#34d399', hair: '#0f172a', hairType: 'ponytail', base: 'jade',    aura: 'sword',   eye: '#d97706' },
-      { id: 2,  name: '滄瀾水龍少主', robe: '#7dd3fc', trim: '#fbbf24', hair: '#1e1b4b', hairType: 'spiky',    base: 'water',   aura: 'dragon',  eye: '#2563eb' },
-      { id: 3,  name: '雪狐白髮靈女', robe: '#f8fafc', trim: '#f43f5e', hair: '#f1f5f9', hairType: 'fox',      base: 'lotus',   aura: 'petal',   eye: '#10b981' },
-      { id: 4,  name: '絳紗紫眸仙子', robe: '#be123c', trim: '#fbbf24', hair: '#18181b', hairType: 'long',     base: 'mist',    aura: 'bottle',  eye: '#9333ea' },
-      { id: 5,  name: '玄黃烈焰劍客', robe: '#eab308', trim: '#fef08a', hair: '#09090b', hairType: 'ponytail', base: 'flame',   aura: 'sword',   eye: '#b45309' },
-      { id: 6,  name: '聖白金面丹師', robe: '#f8fafc', trim: '#eab308', hair: '#e2e8f0', hairType: 'hood',     base: 'gold',    aura: 'orb',     eye: '#d97706' },
-      { id: 7,  name: '幽藍咒印術士', robe: '#1d4ed8', trim: '#60a5fa', hair: '#94a3b8', hairType: 'hood',     base: 'emerald', aura: 'rune',    eye: '#38bdf8' },
-      { id: 8,  name: '金臂鎮嶽老祖', robe: '#2563eb', trim: '#f59e0b', hair: '#cbd5e1', hairType: 'elder',    base: 'rock',    aura: 'fist',    eye: '#f59e0b' },
-      { id: 9,  name: '太初白玉靈蛛', robe: '#ffffff', trim: '#cbd5e1', hair: '#ffffff', hairType: 'spider',   base: 'mist',    aura: 'cute',    eye: '#09090b' },
-      { id: 10, name: '赤冠丹霞靈蛛', robe: '#ffffff', trim: '#fb7185', hair: '#f43f5e', hairType: 'spider',   base: 'flame',   aura: 'cute',    eye: '#09090b' },
-      { id: 11, name: '紫霄雷罰真君', robe: '#581c87', trim: '#e879f9', hair: '#f8fafc', hairType: 'ponytail', base: 'thunder', aura: 'orb',     eye: '#c084fc' },
-      { id: 12, name: '青蓮竹影書生', robe: '#059669', trim: '#a7f3d0', hair: '#1e293b', hairType: 'bun',      base: 'jade',    aura: 'petal',   eye: '#047857' },
-      { id: 13, name: '赤霄焚天戰神', robe: '#dc2626', trim: '#fbbf24', hair: '#18181b', hairType: 'spiky',    base: 'flame',   aura: 'sword',   eye: '#ef4444' },
-      { id: 14, name: '廣寒冰魄聖女', robe: '#bae6fd', trim: '#ffffff', hair: '#e0f2fe', hairType: 'long',     base: 'water',   aura: 'petal',   eye: '#0284c7' },
-      { id: 15, name: '九幽冥火鬼王', robe: '#312e81', trim: '#2dd4bf', hair: '#0f172a', hairType: 'spiky',    base: 'emerald', aura: 'rune',    eye: '#2dd4bf' },
-      { id: 16, name: '金剛伏魔武僧', robe: '#d97706', trim: '#fef08a', hair: '#cbd5e1', hairType: 'elder',    base: 'gold',    aura: 'fist',    eye: '#b45309' },
-      { id: 17, name: '天狐九尾妖姬', robe: '#f43f5e', trim: '#fbcfe8', hair: '#fff1f2', hairType: 'fox',      base: 'lotus',   aura: 'orb',     eye: '#e11d48' },
-      { id: 18, name: '星河天機道長', robe: '#1e1b4b', trim: '#fde047', hair: '#f1f5f9', hairType: 'bun',      base: 'gold',    aura: 'rune',    eye: '#eab308' },
-      { id: 19, name: '碧波龍宮太子', robe: '#0284c7', trim: '#7dd3fc', hair: '#0c4a6e', hairType: 'ponytail', base: 'water',   aura: 'dragon',  eye: '#38bdf8' },
-      { id: 20, name: '藥王谷青囊童', robe: '#16a34a', trim: '#fde047', hair: '#1e293b', hairType: 'bun',      base: 'jade',    aura: 'bottle',  eye: '#15803d' },
-      { id: 21, name: '崑崙雪域劍姬', robe: '#e2e8f0', trim: '#38bdf8', hair: '#0f172a', hairType: 'long',     base: 'water',   aura: 'sword',   eye: '#0284c7' },
-      { id: 22, name: '焚香谷赤袍使', robe: '#9a3412', trim: '#fdba74', hair: '#18181b', hairType: 'hood',     base: 'flame',   aura: 'orb',     eye: '#ea580c' },
-      { id: 23, name: '太乙拂塵天師', robe: '#f8fafc', trim: '#3b82f6', hair: '#cbd5e1', hairType: 'elder',    base: 'lotus',   aura: 'rune',    eye: '#2563eb' },
-      { id: 24, name: '暗影夜行刺客', robe: '#09090b', trim: '#a855f7', hair: '#27272a', hairType: 'hood',     base: 'thunder', aura: 'sword',   eye: '#a855f7' },
-      { id: 25, name: '瑤池蟠桃仙娥', robe: '#f472b6', trim: '#fef08a', hair: '#1e293b', hairType: 'long',     base: 'lotus',   aura: 'petal',   eye: '#db2777' },
-      { id: 26, name: '離火朱雀神女', robe: '#ef4444', trim: '#fde047', hair: '#7f1d1d', hairType: 'fox',      base: 'flame',   aura: 'petal',   eye: '#f59e0b' },
-      { id: 27, name: '玄武重鎧力士', robe: '#334155', trim: '#38bdf8', hair: '#0f172a', hairType: 'spiky',    base: 'rock',    aura: 'fist',    eye: '#0ea5e9' },
-      { id: 28, name: '白虎庚金戰將', robe: '#f1f5f9', trim: '#f59e0b', hair: '#f8fafc', hairType: 'spiky',    base: 'gold',    aura: 'sword',   eye: '#d97706' },
-      { id: 29, name: '青龍木皇道尊', robe: '#047857', trim: '#34d399', hair: '#064e3b', hairType: 'ponytail', base: 'jade',    aura: 'dragon',  eye: '#10b981' },
-      { id: 30, name: '千機傀儡少閣', robe: '#b45309', trim: '#fde047', hair: '#1e293b', hairType: 'bun',      base: 'rock',    aura: 'orb',     eye: '#f59e0b' },
-      { id: 31, name: '紫竹林小龍女', robe: '#10b981', trim: '#fef08a', hair: '#0f172a', hairType: 'fox',      base: 'jade',    aura: 'dragon',  eye: '#059669' },
-      { id: 32, name: '血河魔宗聖子', robe: '#881337', trim: '#fb7185', hair: '#09090b', hairType: 'ponytail', base: 'flame',   aura: 'sword',   eye: '#f43f5e' },
-      { id: 33, name: '大衍陣道宗師', robe: '#1e3a8a', trim: '#93c5fd', hair: '#e2e8f0', hairType: 'elder',    base: 'water',   aura: 'rune',    eye: '#60a5fa' },
-      { id: 34, name: '琉璃淨瓶觀音', robe: '#fefce8', trim: '#34d399', hair: '#1e293b', hairType: 'long',     base: 'lotus',   aura: 'bottle',  eye: '#10b981' },
-      { id: 35, name: '雷澤神鼓雷公', robe: '#4c1d95', trim: '#facc15', hair: '#3b0764', hairType: 'spiky',    base: 'thunder', aura: 'fist',    eye: '#facc15' },
-      { id: 36, name: '南明離火丹帝', robe: '#c2410c', trim: '#fde047', hair: '#f8fafc', hairType: 'bun',      base: 'flame',   aura: 'bottle',  eye: '#f97316' },
-      { id: 37, name: '北冥鯤鵬妖皇', robe: '#0f172a', trim: '#38bdf8', hair: '#e0f2fe', hairType: 'ponytail', base: 'water',   aura: 'dragon',  eye: '#0284c7' },
-      { id: 38, name: '蜀山御劍真傳', robe: '#f8fafc', trim: '#0ea5e9', hair: '#0f172a', hairType: 'ponytail', base: 'jade',    aura: 'sword',   eye: '#0284c7' },
-      { id: 39, name: '百花谷蝶戀仙', robe: '#ec4899', trim: '#a7f3d0', hair: '#3b0764', hairType: 'fox',      base: 'lotus',   aura: 'petal',   eye: '#ec4899' },
-      { id: 40, name: '鎮元地仙老祖', robe: '#78350f', trim: '#fcd34d', hair: '#f1f5f9', hairType: 'elder',    base: 'rock',    aura: 'orb',     eye: '#d97706' },
-      { id: 41, name: '幽冥黑白無常', robe: '#18181b', trim: '#f8fafc', hair: '#f8fafc', hairType: 'hood',     base: 'mist',    aura: 'rune',    eye: '#94a3b8' },
-      { id: 42, name: '赤腳大仙遊方', robe: '#ca8a04', trim: '#fef08a', hair: '#94a3b8', hairType: 'elder',    base: 'gold',    aura: 'bottle',  eye: '#eab308' },
-      { id: 43, name: '九天玄女戰姬', robe: '#4338ca', trim: '#fbbf24', hair: '#1e1b4b', hairType: 'long',     base: 'thunder', aura: 'sword',   eye: '#818cf8' },
-      { id: 44, name: '太陰玉兔靈童', robe: '#fdf2f8', trim: '#f472b6', hair: '#ffffff', hairType: 'fox',      base: 'mist',    aura: 'cute',    eye: '#db2777' },
-      { id: 45, name: '金烏十太子',   robe: '#f59e0b', trim: '#dc2626', hair: '#7c2d12', hairType: 'spiky',    base: 'flame',   aura: 'orb',     eye: '#ef4444' },
-      { id: 46, name: '碧遊宮截教仙', robe: '#065f46', trim: '#fbbf24', hair: '#0f172a', hairType: 'bun',      base: 'emerald', aura: 'sword',   eye: '#10b981' },
-      { id: 47, name: '玉虛宮闡教首', robe: '#fef9c3', trim: '#0284c7', hair: '#cbd5e1', hairType: 'bun',      base: 'gold',    aura: 'rune',    eye: '#0284c7' },
-      { id: 48, name: '萬妖谷小熊貓', robe: '#ea580c', trim: '#ffffff', hair: '#18181b', hairType: 'fox',      base: 'jade',    aura: 'cute',    eye: '#ea580c' },
-      { id: 49, name: '紫霞仙子劍靈', robe: '#7e22ce', trim: '#f472b6', hair: '#1e1b4b', hairType: 'long',     base: 'lotus',   aura: 'sword',   eye: '#c084fc' },
-      { id: 50, name: '混沌鴻蒙道尊', robe: '#312e81', trim: '#fde047', hair: '#f8fafc', hairType: 'ponytail', base: 'gold',    aura: 'dragon',  eye: '#facc15' }
+      { id: 1,  name: '白衣紅披劍修', robe: '#f8fafc', robe2: '#1e293b', cape: '#dc2626', trim: '#10b981', hair: '#0f172a', hairType: 'ponytail', base: 'jade',    aura: 'jadeSword', eye: '#b45309' },
+      { id: 2,  name: '滄瀾水龍少主', robe: '#7dd3fc', robe2: '#bae6fd', cape: '#38bdf8', trim: '#fbbf24', hair: '#0f172a', hairType: 'spiky',    base: 'water',   aura: 'dragon',    eye: '#1d4ed8' },
+      { id: 3,  name: '雪狐異瞳金蓮仙', robe: '#ffffff', robe2: '#fecdd3', cape: '#f43f5e', trim: '#fbbf24', hair: '#f8fafc', hairType: 'fox',      base: 'lotus',   aura: 'rabbit',    eye: '#10b981', eye2: '#2563eb' },
+      { id: 4,  name: '絳裙紫眸丹仙子', robe: '#be123c', robe2: '#18181b', cape: '#9f1239', trim: '#fbbf24', hair: '#18181b', hairType: 'long',     base: 'mist',    aura: 'bottle',    eye: '#9333ea' },
+      { id: 5,  name: '玄黃烈焰背劍客', robe: '#facc15', robe2: '#fef08a', cape: '#eab308', trim: '#b45309', hair: '#09090b', hairType: 'ponytail', base: 'flame',   aura: 'backSword', eye: '#92400e', beard: true },
+      { id: 6,  name: '聖白金面煉丹師', robe: '#f8fafc', robe2: '#e2e8f0', cape: '#ffffff', trim: '#eab308', hair: '#f1f5f9', hairType: 'hood',     base: 'gold',    aura: 'goldPill',  eye: '#d97706', mask: true },
+      { id: 7,  name: '幽藍咒印玄術士', robe: '#1d4ed8', robe2: '#312e81', cape: '#2563eb', trim: '#60a5fa', hair: '#94a3b8', hairType: 'hood',     base: 'emerald', aura: 'jadeFlame', eye: '#78350f', mark: true },
+      { id: 8,  name: '藍金氣功拳老祖', robe: '#2563eb', robe2: '#f59e0b', cape: '#1d4ed8', trim: '#fde047', hair: '#e2e8f0', hairType: 'elder',    base: 'rock',    aura: 'goldFist',  eye: '#b45309', beard: true },
+      { id: 9,  name: '太初白玉萌靈蛛', robe: '#ffffff', robe2: '#f1f5f9', cape: '#e2e8f0', trim: '#cbd5e1', hair: '#ffffff', hairType: 'spider',   base: 'mist',    aura: 'cute',      eye: '#09090b' },
+      { id: 10, name: '赤冠丹霞萌靈蛛', robe: '#ffffff', robe2: '#fb7185', cape: '#f43f5e', trim: '#fda4af', hair: '#f43f5e', hairType: 'spider',   base: 'flame',   aura: 'cute',      eye: '#09090b' },
+      { id: 11, name: '紫霄雷罰天君', robe: '#581c87', robe2: '#3b0764', cape: '#7e22ce', trim: '#e879f9', hair: '#f8fafc', hairType: 'ponytail', base: 'thunder', aura: 'goldPill',  eye: '#c084fc' },
+      { id: 12, name: '青蓮竹影劍仙', robe: '#059669', robe2: '#ecfdf5', cape: '#047857', trim: '#a7f3d0', hair: '#1e293b', hairType: 'bun',      base: 'jade',    aura: 'jadeSword', eye: '#047857' },
+      { id: 13, name: '赤霄焚天戰神', robe: '#dc2626', robe2: '#450a0a', cape: '#991b1b', trim: '#fbbf24', hair: '#18181b', hairType: 'spiky',    base: 'flame',   aura: 'backSword', eye: '#ef4444' },
+      { id: 14, name: '廣寒冰魄聖女', robe: '#e0f2fe', robe2: '#7dd3fc', cape: '#bae6fd', trim: '#ffffff', hair: '#f0f9ff', hairType: 'long',     base: 'water',   aura: 'bottle',    eye: '#0284c7' },
+      { id: 15, name: '九幽冥火鬼王', robe: '#1e1b4b', robe2: '#0f172a', cape: '#312e81', trim: '#2dd4bf', hair: '#09090b', hairType: 'spiky',    base: 'emerald', aura: 'jadeFlame', eye: '#2dd4bf', mark: true },
+      { id: 16, name: '金剛伏魔尊者', robe: '#d97706', robe2: '#78350f', cape: '#b45309', trim: '#fef08a', hair: '#cbd5e1', hairType: 'elder',    base: 'gold',    aura: 'goldFist',  eye: '#b45309', beard: true },
+      { id: 17, name: '青丘九尾狐姬', robe: '#f43f5e', robe2: '#fff1f2', cape: '#be123c', trim: '#fde047', hair: '#fff1f2', hairType: 'fox',      base: 'lotus',   aura: 'goldPill',  eye: '#e11d48', eye2: '#f59e0b' },
+      { id: 18, name: '星河天機道長', robe: '#1e1b4b', robe2: '#312e81', cape: '#172554', trim: '#fde047', hair: '#f1f5f9', hairType: 'bun',      base: 'gold',    aura: 'jadeFlame', eye: '#eab308', beard: true },
+      { id: 19, name: '碧波龍宮太子', robe: '#0284c7', robe2: '#e0f2fe', cape: '#0369a1', trim: '#7dd3fc', hair: '#0c4a6e', hairType: 'ponytail', base: 'water',   aura: 'dragon',    eye: '#38bdf8' },
+      { id: 20, name: '藥王谷青囊童', robe: '#16a34a', robe2: '#dcfce7', cape: '#15803d', trim: '#fde047', hair: '#1e293b', hairType: 'bun',      base: 'jade',    aura: 'bottle',    eye: '#15803d' },
+      { id: 21, name: '崑崙雪域劍姬', robe: '#f8fafc', robe2: '#bae6fd', cape: '#38bdf8', trim: '#0284c7', hair: '#0f172a', hairType: 'long',     base: 'water',   aura: 'backSword', eye: '#0284c7' },
+      { id: 22, name: '焚香谷赤袍使', robe: '#9a3412', robe2: '#ffedd5', cape: '#7c2d12', trim: '#fdba74', hair: '#18181b', hairType: 'hood',     base: 'flame',   aura: 'goldPill',  eye: '#ea580c', mask: true },
+      { id: 23, name: '太乙拂塵天師', robe: '#f8fafc', robe2: '#dbeafe', cape: '#2563eb', trim: '#3b82f6', hair: '#cbd5e1', hairType: 'elder',    base: 'lotus',   aura: 'jadeFlame', eye: '#2563eb', beard: true },
+      { id: 24, name: '暗影夜行刺客', robe: '#09090b', robe2: '#27272a', cape: '#581c87', trim: '#a855f7', hair: '#18181b', hairType: 'hood',     base: 'thunder', aura: 'jadeSword', eye: '#a855f7', mask: true },
+      { id: 25, name: '瑤池蟠桃仙娥', robe: '#f472b6', robe2: '#fdf2f8', cape: '#db2777', trim: '#fef08a', hair: '#1e293b', hairType: 'long',     base: 'lotus',   aura: 'rabbit',    eye: '#db2777' },
+      { id: 26, name: '離火朱雀神女', robe: '#ef4444', robe2: '#fef2f2', cape: '#b91c1c', trim: '#fde047', hair: '#7f1d1d', hairType: 'fox',      base: 'flame',   aura: 'jadeFlame', eye: '#f59e0b' },
+      { id: 27, name: '玄武重鎧力士', robe: '#334155', robe2: '#0f172a', cape: '#1e293b', trim: '#38bdf8', hair: '#0f172a', hairType: 'spiky',    base: 'rock',    aura: 'goldFist',  eye: '#0ea5e9' },
+      { id: 28, name: '白虎庚金戰將', robe: '#f1f5f9', robe2: '#fef3c7', cape: '#d97706', trim: '#f59e0b', hair: '#f8fafc', hairType: 'spiky',    base: 'gold',    aura: 'backSword', eye: '#d97706' },
+      { id: 29, name: '青龍木皇道尊', robe: '#047857', robe2: '#d1fae5', cape: '#065f46', trim: '#34d399', hair: '#064e3b', hairType: 'ponytail', base: 'jade',    aura: 'dragon',    eye: '#10b981' },
+      { id: 30, name: '千機傀儡少閣', robe: '#b45309', robe2: '#fef3c7', cape: '#78350f', trim: '#fde047', hair: '#1e293b', hairType: 'bun',      base: 'rock',    aura: 'goldPill',  eye: '#f59e0b' },
+      { id: 31, name: '紫竹林小龍女', robe: '#10b981', robe2: '#ecfdf5', cape: '#059669', trim: '#fef08a', hair: '#0f172a', hairType: 'fox',      base: 'jade',    aura: 'dragon',    eye: '#059669', eye2: '#eab308' },
+      { id: 32, name: '血河魔宗聖子', robe: '#881337', robe2: '#18181b', cape: '#4c0519', trim: '#fb7185', hair: '#09090b', hairType: 'ponytail', base: 'flame',   aura: 'backSword', eye: '#f43f5e', mark: true },
+      { id: 33, name: '大衍陣道宗師', robe: '#1e3a8a', robe2: '#dbeafe', cape: '#172554', trim: '#93c5fd', hair: '#e2e8f0', hairType: 'elder',    base: 'water',   aura: 'jadeFlame', eye: '#60a5fa', beard: true },
+      { id: 34, name: '琉璃淨瓶仙子', robe: '#fefce8', robe2: '#dcfce7', cape: '#10b981', trim: '#34d399', hair: '#1e293b', hairType: 'long',     base: 'lotus',   aura: 'bottle',    eye: '#10b981' },
+      { id: 35, name: '雷澤神鼓雷公', robe: '#4c1d95', robe2: '#f3e8ff', cape: '#3b0764', trim: '#facc15', hair: '#3b0764', hairType: 'spiky',    base: 'thunder', aura: 'goldFist',  eye: '#facc15' },
+      { id: 36, name: '南明離火丹帝', robe: '#c2410c', robe2: '#ffedd5', cape: '#9a3412', trim: '#fde047', hair: '#f8fafc', hairType: 'bun',      base: 'flame',   aura: 'bottle',    eye: '#f97316', beard: true },
+      { id: 37, name: '北冥鯤鵬妖皇', robe: '#0f172a', robe2: '#e0f2fe', cape: '#0369a1', trim: '#38bdf8', hair: '#e0f2fe', hairType: 'ponytail', base: 'water',   aura: 'dragon',    eye: '#0284c7' },
+      { id: 38, name: '蜀山御劍真傳', robe: '#f8fafc', robe2: '#e0f2fe', cape: '#0284c7', trim: '#38bdf8', hair: '#0f172a', hairType: 'ponytail', base: 'jade',    aura: 'jadeSword', eye: '#0284c7' },
+      { id: 39, name: '百花谷蝶戀仙', robe: '#ec4899', robe2: '#fce7f3', cape: '#be185d', trim: '#a7f3d0', hair: '#3b0764', hairType: 'fox',      base: 'lotus',   aura: 'rabbit',    eye: '#ec4899' },
+      { id: 40, name: '鎮元地仙老祖', robe: '#78350f', robe2: '#fef3c7', cape: '#451a03', trim: '#fcd34d', hair: '#f1f5f9', hairType: 'elder',    base: 'rock',    aura: 'goldPill',  eye: '#d97706', beard: true },
+      { id: 41, name: '幽冥玄衣判官', robe: '#18181b', robe2: '#f8fafc', cape: '#27272a', trim: '#94a3b8', hair: '#f8fafc', hairType: 'hood',     base: 'mist',    aura: 'jadeFlame', eye: '#94a3b8', mark: true },
+      { id: 42, name: '赤腳逍遙散仙', robe: '#ca8a04', robe2: '#fef9c3', cape: '#a16207', trim: '#fef08a', hair: '#94a3b8', hairType: 'elder',    base: 'gold',    aura: 'bottle',    eye: '#eab308', beard: true },
+      { id: 43, name: '九天玄女戰姬', robe: '#4338ca', robe2: '#e0e7ff', cape: '#312e81', trim: '#fbbf24', hair: '#1e1b4b', hairType: 'long',     base: 'thunder', aura: 'backSword', eye: '#818cf8' },
+      { id: 44, name: '太陰玉兔靈童', robe: '#fdf2f8', robe2: '#fbcfe8', cape: '#f472b6', trim: '#f43f5e', hair: '#ffffff', hairType: 'fox',      base: 'mist',    aura: 'rabbit',    eye: '#db2777', eye2: '#38bdf8' },
+      { id: 45, name: '金烏十太子',   robe: '#f59e0b', robe2: '#fef3c7', cape: '#b91c1c', trim: '#dc2626', hair: '#7c2d12', hairType: 'spiky',    base: 'flame',   aura: 'goldPill',  eye: '#ef4444' },
+      { id: 46, name: '碧遊宮截教仙', robe: '#065f46', robe2: '#d1fae5', cape: '#047857', trim: '#fbbf24', hair: '#0f172a', hairType: 'bun',      base: 'emerald', aura: 'jadeSword', eye: '#10b981' },
+      { id: 47, name: '玉虛宮闡教首', robe: '#fef9c3', robe2: '#e0f2fe', cape: '#0284c7', trim: '#38bdf8', hair: '#cbd5e1', hairType: 'bun',      base: 'gold',    aura: 'jadeFlame', eye: '#0284c7', beard: true },
+      { id: 48, name: '萬妖谷小靈蛛', robe: '#fef3c7', robe2: '#f59e0b', cape: '#d97706', trim: '#fbbf24', hair: '#f59e0b', hairType: 'spider',   base: 'gold',    aura: 'cute',      eye: '#09090b' },
+      { id: 49, name: '紫霞仙子劍靈', robe: '#7e22ce', robe2: '#f3e8ff', cape: '#581c87', trim: '#f472b6', hair: '#1e1b4b', hairType: 'long',     base: 'lotus',   aura: 'backSword', eye: '#c084fc' },
+      { id: 50, name: '混沌鴻蒙道尊', robe: '#312e81', robe2: '#fef08a', cape: '#1e1b4b', trim: '#fde047', hair: '#f8fafc', hairType: 'ponytail', base: 'gold',    aura: 'dragon',    eye: '#facc15' }
     ];
 
     function getRandomChibiStyle() {
       return Q_CHIBI_50_STYLES[Math.floor(Math.random() * Q_CHIBI_50_STYLES.length)];
+    }
+
+    function switchRandomHeroChibi() {
+      if (!state) return;
+      state.heroStyle = getRandomChibiStyle();
+      showToast(`已切換主角盲盒公仔：#${String(state.heroStyle.id).padStart(2, '0')} ${state.heroStyle.name}`, 'info');
+      triggerCanvasFx('treasure', `公仔化身：${state.heroStyle.name}`);
+    }
+
+    function selectHeroChibiById(id) {
+      if (!state) return;
+      const found = Q_CHIBI_50_STYLES.find(s => s.id === id);
+      if (found) {
+        state.heroStyle = found;
+        showToast(`主角已換裝為：#${String(found.id).padStart(2, '0')} ${found.name}`, 'info');
+        closeChibiGalleryModal();
+      }
+    }
+
+    function openChibiGalleryModal() {
+      const grid = document.getElementById('chibi-gallery-grid');
+      if (!grid) return;
+      grid.innerHTML = Q_CHIBI_50_STYLES.map(st => `
+        <button onclick="selectHeroChibiById(${st.id})"
+          class="p-2.5 rounded-2xl bg-slate-950/90 hover:bg-slate-800 border border-slate-800 hover:border-amber-400/60 flex flex-col items-center text-center transition">
+          <canvas id="gallery-chibi-${st.id}" width="110" height="120" class="w-[110px] h-[120px]"></canvas>
+          <span class="text-[10px] text-amber-400 font-bold mt-1">#${String(st.id).padStart(2, '0')}</span>
+          <span class="font-serif-tc text-xs font-bold text-slate-200 truncate w-full">${st.name}</span>
+        </button>
+      `).join('');
+      document.getElementById('chibi-gallery-modal').classList.remove('hidden');
+
+      requestAnimationFrame(() => {
+        Q_CHIBI_50_STYLES.forEach(st => {
+          const c = document.getElementById(`gallery-chibi-${st.id}`);
+          if (c) {
+            const gctx = c.getContext('2d');
+            gctx.clearRect(0, 0, 110, 120);
+            drawSDChibiCharacter(gctx, 55, 68, 1.35, st, 5, 0.5, false);
+          }
+        });
+      });
+    }
+
+    function closeChibiGalleryModal() {
+      document.getElementById('chibi-gallery-modal').classList.add('hidden');
     }
 
     // ==================== 2. 起始命盤庫（25點上限，每項可單獨重抽6項） ====================
@@ -793,16 +815,15 @@
         currentChoices: []
       };
 
+      lastAutoChosenIdx = -1;
       recalcTotalPower();
       generateSeasonChoices();
       addLog(`🌟 【${daoName}】踏入太初仙途！出身「${bg.name}」，身負「${ph.name}」與「${rt.name}」，主修「${EIGHT_ARTS_META[primaryArt].name}」。`);
       document.getElementById('creation-modal').classList.add('hidden');
       renderAll();
 
-      // 踏入仙途後立即自動啟動 1 分鐘 120 回合五選一推演
-      if (!autoPlayTimer) {
-        toggleAutoPlay(false);
-      }
+      // 踏入仙途後立即自動啟動 1 分鐘 120 回合不斷五選一
+      startAutoLoop();
     }
 
     function addLog(text) {
@@ -1224,6 +1245,34 @@
     let autoPlayTimer = null;
     let lastAutoChosenIdx = -1;
 
+    function startAutoLoop() {
+      if (autoPlayTimer) {
+        clearInterval(autoPlayTimer);
+        autoPlayTimer = null;
+      }
+      if (!state || state.stageIdx >= STAGES.length - 1) return;
+
+      const btn = document.getElementById('btn-auto-play');
+      if (btn) {
+        btn.innerHTML = '⏸️ 暫停五選一 (0.5秒/季)';
+        btn.classList.remove('bg-amber-500/20', 'border-amber-400/50', 'text-amber-200');
+        btn.classList.add('bg-rose-600/30', 'border-rose-400', 'text-rose-200');
+      }
+
+      // 立即執行第一下五選一，之後每 500ms 不斷五選一
+      runAutoTurnStep();
+      autoPlayTimer = setInterval(() => {
+        if (!state || state.stageIdx >= STAGES.length - 1) {
+          toggleAutoPlay(true);
+          return;
+        }
+        const creationOpen = !document.getElementById('creation-modal').classList.contains('hidden');
+        const summaryOpen = !document.getElementById('dao-summary-modal').classList.contains('hidden');
+        if (creationOpen || summaryOpen) return;
+        runAutoTurnStep();
+      }, 500);
+    }
+
     function toggleAutoPlay(forceStop = false) {
       const btn = document.getElementById('btn-auto-play');
       if (forceStop || autoPlayTimer) {
@@ -1244,48 +1293,24 @@
         showToast('已登頂合道境，定格於太初大道總結畫面！', 'info');
         return;
       }
-      if (btn) {
-        btn.innerHTML = '⏸️ 暫停推演 (0.5秒/季)';
-        btn.classList.remove('bg-amber-500/20', 'border-amber-400/50', 'text-amber-200');
-        btn.classList.add('bg-rose-600/30', 'border-rose-400', 'text-rose-200');
-      }
-      autoPlayTimer = setInterval(() => {
-        if (!state || state.stageIdx >= STAGES.length - 1) {
-          toggleAutoPlay(true);
-          return;
-        }
-        const modals = ['creation-modal', 'dao-summary-modal'];
-        const hasOpenModal = modals.some(id => {
-          const el = document.getElementById(id);
-          return el && !el.classList.contains('hidden');
-        });
-        if (hasOpenModal) return;
-        runAutoTurnStep();
-      }, 500);
+      startAutoLoop();
     }
 
     function runAutoTurnStep() {
-      if (!state) return;
+      if (!state || state.stageIdx >= STAGES.length - 1) return;
 
-      // 1. 第十層圓滿優先破境大階層
-      if (state.subLayer >= 10 && state.mana >= getMaxMana() && state.stageIdx < STAGES.length - 1) {
-        triggerManualBreakthrough();
-        return;
+      // 確保當季五選一選項永遠齊全
+      if (!Array.isArray(state.currentChoices) || state.currentChoices.length < 5) {
+        generateSeasonChoices();
       }
 
-      // 2. 若已達化神/人仙飛昇門檻則自動飛昇新界域
-      if (state.realmIdx < REALMS.length - 1 && state.stageIdx >= REALMS[state.realmIdx].minStageToLeave) {
-        ascendRealm();
-        return;
-      }
-
-      // 3. 當季因果抉擇：不斷五選一（每次自動從 5 個選項中挑選一項執行並刷新下一季！）
-      const totalChoices = state.currentChoices.length || 5;
+      // 每一拍都必定從「當季因果抉擇」五個選項中不斷點選並執行一項！
+      const totalChoices = state.currentChoices.length;
       let pickedIdx = Math.floor(Math.random() * totalChoices);
       const affordableUpgradeIdx = state.currentChoices.findIndex(
         c => (c.type === 'equip' || c.type === 'skill') && state.money >= (c.cost || 0)
       );
-      if (affordableUpgradeIdx !== -1 && Math.random() < 0.65) {
+      if (affordableUpgradeIdx !== -1 && Math.random() < 0.6) {
         pickedIdx = affordableUpgradeIdx;
       }
       lastAutoChosenIdx = pickedIdx;
@@ -1549,29 +1574,37 @@
 
     function drawChibiFigurineBase(ctx, baseType, tick) {
       const basePalette = {
-        jade:    ['rgba(52, 211, 153, 0.78)', 'rgba(16, 185, 129, 0.35)'],
-        water:   ['rgba(56, 189, 248, 0.82)', 'rgba(14, 165, 233, 0.35)'],
-        lotus:   ['rgba(251, 191, 36, 0.82)', 'rgba(244, 114, 182, 0.35)'],
-        mist:    ['rgba(226, 232, 240, 0.85)', 'rgba(148, 163, 184, 0.35)'],
-        flame:   ['rgba(251, 146, 60, 0.85)', 'rgba(239, 68, 68, 0.38)'],
-        gold:    ['rgba(253, 224, 71, 0.85)', 'rgba(234, 179, 8, 0.38)'],
-        emerald: ['rgba(45, 212, 191, 0.82)', 'rgba(15, 118, 110, 0.38)'],
-        rock:    ['rgba(168, 162, 158, 0.82)', 'rgba(87, 83, 78, 0.4)'],
-        thunder: ['rgba(192, 132, 252, 0.85)','rgba(126, 34, 206, 0.38)']
+        jade:    ['rgba(52, 211, 153, 0.85)', 'rgba(16, 185, 129, 0.42)', '#a7f3d0'],
+        water:   ['rgba(56, 189, 248, 0.88)', 'rgba(14, 165, 233, 0.45)', '#bae6fd'],
+        lotus:   ['rgba(217, 119, 6, 0.90)',  'rgba(251, 191, 36, 0.48)', '#fef08a'],
+        mist:    ['rgba(147, 197, 253, 0.85)','rgba(226, 232, 240, 0.45)', '#ffffff'],
+        flame:   ['rgba(249, 115, 22, 0.90)', 'rgba(239, 68, 68, 0.48)',  '#fef08a'],
+        gold:    ['rgba(250, 204, 21, 0.90)', 'rgba(234, 179, 8, 0.48)',  '#fef9c3'],
+        emerald: ['rgba(16, 185, 129, 0.88)', 'rgba(6, 78, 59, 0.50)',    '#6ee7b7'],
+        rock:    ['rgba(120, 113, 108, 0.92)','rgba(68, 64, 60, 0.55)',   '#d6d3d1'],
+        thunder: ['rgba(168, 85, 247, 0.88)', 'rgba(107, 33, 168, 0.48)', '#f3e8ff']
       };
-      const [c1, c2] = basePalette[baseType] || basePalette.jade;
+      const [c1, c2, highlight] = basePalette[baseType] || basePalette.jade;
 
+      // 立體半透明水晶底座盤
       ctx.fillStyle = c2;
       ctx.beginPath();
-      ctx.ellipse(0, 22, 17, 5.5, 0, 0, Math.PI * 2);
+      ctx.ellipse(0, 23, 21, 7, 0, 0, Math.PI * 2);
       ctx.fill();
 
-      for (let i = -2; i <= 2; i++) {
-        const bx = i * 5.2;
-        const by = 19 - Math.abs(Math.sin(tick * 3 + i)) * 3.5;
-        ctx.fillStyle = c1;
+      // 水晶浪花/火焰/蓮瓣立體突起
+      for (let i = -3; i <= 3; i++) {
+        const bx = i * 5.0;
+        const hWave = Math.abs(Math.sin(tick * 3.2 + i * 0.9)) * 4.5;
+        const by = 19 - hWave;
+        const r = 5.4 - Math.abs(i) * 0.55;
+        const petalGrad = ctx.createRadialGradient(bx - 1, by - 2, 1, bx, by, r + 2);
+        petalGrad.addColorStop(0, highlight);
+        petalGrad.addColorStop(0.55, c1);
+        petalGrad.addColorStop(1, c2);
+        ctx.fillStyle = petalGrad;
         ctx.beginPath();
-        ctx.arc(bx, by, 4.5 - Math.abs(i) * 0.5, 0, Math.PI * 2);
+        ctx.arc(bx, by, r, 0, Math.PI * 2);
         ctx.fill();
       }
     }
@@ -1579,192 +1612,331 @@
     function drawSDChibiCharacter(ctx, x, y, scale, styleObj, stageIdx, tick, isEnemy = false) {
       const st = styleObj || Q_CHIBI_50_STYLES[0];
       ctx.save();
-      const hop = Math.abs(Math.sin(tick * 4.5)) * 4.5;
+      const hop = Math.abs(Math.sin(tick * 4.2)) * 4.0;
       ctx.translate(x, y - hop);
       ctx.scale(scale, scale);
 
+      // 特殊萌系圓潤靈蛛公仔造型（對照右下角白玉/赤冠大眼萌蛛）
       if (st.hairType === 'spider') {
         drawChibiFigurineBase(ctx, st.base, tick);
-        const abdGrad = ctx.createRadialGradient(-2, 4, 2, 0, 6, 11);
+        // 圓滾滾飽滿後腹（帶漸層光澤）
+        const abdGrad = ctx.createRadialGradient(-2, 1, 2, 0, 3, 12);
         abdGrad.addColorStop(0, '#ffffff');
+        abdGrad.addColorStop(0.65, st.robe2 || '#f8fafc');
         abdGrad.addColorStop(1, st.trim);
         ctx.fillStyle = abdGrad;
         ctx.beginPath();
-        ctx.arc(0, 6, 9.5, 0, Math.PI * 2);
+        ctx.arc(0, 3, 11, 0, Math.PI * 2);
         ctx.fill();
 
+        // 八隻圓潤可愛小短腳
         ctx.fillStyle = '#ffffff';
         for (let leg = -1; leg <= 1; leg += 2) {
-          for (let k = 0; k < 3; k++) {
-            const wave = Math.sin(tick * 8 + k) * 1.5;
+          for (let k = 0; k < 4; k++) {
+            const wave = Math.sin(tick * 8 + k) * 1.4;
             ctx.beginPath();
-            ctx.roundRect(leg * (7 + k * 2), 9 + k * 2 + wave, leg * 5, 3, 1.5);
+            ctx.roundRect(leg * (7.5 + k * 1.6), 9 + k * 2.1 + wave, leg * 5.5, 3.2, 1.6);
             ctx.fill();
           }
         }
-        ctx.beginPath();
-        ctx.arc(0, 10, 7.5, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.fillStyle = '#09090b';
-        ctx.beginPath();
-        ctx.arc(-3.2, 10.5, 2.5, 0, Math.PI * 2);
-        ctx.arc(3.2, 10.5, 2.5, 0, Math.PI * 2);
-        ctx.arc(-6.4, 11.2, 1.5, 0, Math.PI * 2);
-        ctx.arc(6.4, 11.2, 1.5, 0, Math.PI * 2);
-        ctx.fill();
-
+        // 圓圓前頭胸
         ctx.fillStyle = '#ffffff';
         ctx.beginPath();
-        ctx.arc(-3.8, 9.7, 0.8, 0, Math.PI * 2);
-        ctx.arc(2.6, 9.7, 0.8, 0, Math.PI * 2);
+        ctx.arc(0, 10, 8.2, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 四顆大黑亮眼珠（中間兩顆超大＋外側兩顆小圓眼）
+        ctx.fillStyle = '#09090b';
+        ctx.beginPath();
+        ctx.arc(-3.3, 10.2, 2.8, 0, Math.PI * 2);
+        ctx.arc(3.3, 10.2, 2.8, 0, Math.PI * 2);
+        ctx.arc(-6.8, 11.0, 1.7, 0, Math.PI * 2);
+        ctx.arc(6.8, 11.0, 1.7, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 眼珠水汪汪高光
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(-4.0, 9.3, 0.9, 0, Math.PI * 2);
+        ctx.arc(2.6, 9.3, 0.9, 0, Math.PI * 2);
         ctx.fill();
         ctx.restore();
         return;
       }
 
+      // 1. 立體半透明水晶元素底座
       drawChibiFigurineBase(ctx, isEnemy ? 'flame' : st.base, tick);
 
-      const hairSway = Math.sin(tick * 4.5) * 3;
+      // 2. 飄逸披風（如白衣劍修的紅披風、白兜帽丹師的聖白披風）
+      const capeWave = Math.sin(tick * 4.5) * 3.5;
+      if (st.cape) {
+        ctx.fillStyle = st.cape;
+        ctx.beginPath();
+        ctx.roundRect(-14 + capeWave * 0.4, -2, 28, 21, [8, 8, 14, 14]);
+        ctx.fill();
+      }
+
+      // 3. 後髮與飄動高馬尾/長髮
+      const hairSway = Math.sin(tick * 4.5) * 3.2;
       ctx.fillStyle = st.hair;
       if (st.hairType === 'ponytail') {
         ctx.beginPath();
-        ctx.arc(-8 + hairSway * 0.5, -15, 6.5, 0, Math.PI * 2);
-        ctx.arc(-11 + hairSway, -8, 5.2, 0, Math.PI * 2);
+        ctx.arc(-10 + hairSway * 0.5, -16, 7.2, 0, Math.PI * 2);
+        ctx.arc(-13 + hairSway, -9, 6.0, 0, Math.PI * 2);
+        ctx.arc(-14 + hairSway * 1.2, -3, 4.5, 0, Math.PI * 2);
         ctx.fill();
       } else if (st.hairType === 'long' || st.hairType === 'fox') {
         ctx.beginPath();
-        ctx.roundRect(-12, -16, 24, 24, 11);
+        ctx.roundRect(-13.5, -17, 27, 27, 12);
         ctx.fill();
       } else if (st.hairType === 'hood') {
         ctx.fillStyle = st.robe;
         ctx.beginPath();
-        ctx.arc(0, -13, 14, 0, Math.PI * 2);
+        ctx.arc(0, -14, 15.2, 0, Math.PI * 2);
         ctx.fill();
       }
 
-      const bodyGrad = ctx.createRadialGradient(0, 3, 2, 0, 8, 15);
-      bodyGrad.addColorStop(0, st.robe);
-      bodyGrad.addColorStop(1, isEnemy ? '#4c0519' : '#0f172a');
-      ctx.fillStyle = bodyGrad;
+      // 4. 可愛圓潤小短腿與條紋襪/靴子
+      ctx.fillStyle = st.robe2 || '#1e293b';
       ctx.beginPath();
-      ctx.roundRect(-10, -2, 20, 18, [10, 10, 9, 9]);
+      ctx.roundRect(-7.5, 13, 5.5, 6.5, 2.8);
+      ctx.roundRect(2.0, 12 + Math.sin(tick * 5) * 1.5, 5.5, 6.5, 2.8);
       ctx.fill();
 
+      // 5. 立體漸層道袍／仙裙身軀（帶金色滾邊與內襯層次）
+      const bodyGrad = ctx.createLinearGradient(-11, -3, 11, 16);
+      bodyGrad.addColorStop(0, st.robe);
+      bodyGrad.addColorStop(0.55, st.robe2 || st.robe);
+      bodyGrad.addColorStop(1, isEnemy ? '#4c0519' : st.robe);
+      ctx.fillStyle = bodyGrad;
+      ctx.beginPath();
+      ctx.roundRect(-11, -3, 22, 18, [10, 10, 11, 11]);
+      ctx.fill();
+
+      // 金色/彩繪交領與腰封細節
       ctx.strokeStyle = st.trim;
-      ctx.lineWidth = 1.8;
+      ctx.lineWidth = 2.0;
       ctx.lineCap = 'round';
       ctx.beginPath();
-      ctx.arc(0, -1, 5.8, 0.15 * Math.PI, 0.85 * Math.PI);
+      ctx.arc(0, -1.5, 6.2, 0.15 * Math.PI, 0.85 * Math.PI);
       ctx.stroke();
 
+      ctx.fillStyle = st.trim;
+      ctx.beginPath();
+      ctx.roundRect(-9.5, 7.5, 19, 3.0, 1.5);
+      ctx.fill();
+
+      // 6. 雙手與巨大氣功金拳（如藍金老祖的半透明巨拳）
       const armSwing = Math.sin(tick * 5) * 2.5;
       ctx.fillStyle = st.robe;
       ctx.beginPath();
-      ctx.arc(-11.5, 6 + armSwing, 3.8, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = st.aura === 'fist' ? '#fbbf24' : st.robe;
-      ctx.beginPath();
-      ctx.arc(11.5, 6 - armSwing, st.aura === 'fist' ? 4.8 : 3.8, 0, Math.PI * 2);
+      ctx.arc(-12.5, 5 + armSwing, 4.2, 0, Math.PI * 2);
       ctx.fill();
 
-      ctx.fillStyle = '#ffedd5';
+      if (st.aura === 'goldFist') {
+        const fistGrad = ctx.createRadialGradient(14, 4, 2, 14, 4, 8);
+        fistGrad.addColorStop(0, '#fef08a');
+        fistGrad.addColorStop(0.7, 'rgba(245, 158, 11, 0.88)');
+        fistGrad.addColorStop(1, 'rgba(217, 119, 6, 0.45)');
+        ctx.fillStyle = fistGrad;
+        ctx.beginPath();
+        ctx.arc(14.5, 4 - armSwing, 6.8, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        ctx.fillStyle = st.robe;
+        ctx.beginPath();
+        ctx.arc(12.5, 5 - armSwing, 4.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // 7. 精緻二頭身大圓臉（粉嫩立體膚色）
+      const faceGrad = ctx.createRadialGradient(-2, -16, 3, 0, -14, 13);
+      faceGrad.addColorStop(0, '#fff7ed');
+      faceGrad.addColorStop(1, '#fed7aa');
+      ctx.fillStyle = faceGrad;
       ctx.beginPath();
-      ctx.arc(0, -13, 11.5, 0, Math.PI * 2);
+      ctx.arc(0, -14, 12.2, 0, Math.PI * 2);
       ctx.fill();
 
+      // 8. 連帽金邊／金面具／額頭咒印／前劉海
       if (st.hairType === 'hood') {
         ctx.strokeStyle = st.trim;
-        ctx.lineWidth = 2.4;
+        ctx.lineWidth = 2.6;
         ctx.beginPath();
-        ctx.arc(0, -13, 12.2, Math.PI * 0.85, Math.PI * 2.15);
+        ctx.arc(0, -14, 13.0, Math.PI * 0.82, Math.PI * 2.18);
         ctx.stroke();
       } else {
         ctx.fillStyle = st.hair;
         ctx.beginPath();
-        ctx.arc(0, -15.5, 11.6, Math.PI * 1.02, Math.PI * 1.98);
+        ctx.arc(0, -16.8, 12.3, Math.PI * 1.0, Math.PI * 2.0);
+        ctx.fill();
+        // 側邊垂落劉海
+        ctx.beginPath();
+        ctx.roundRect(-12.2, -16, 3.6, 10, 1.8);
+        ctx.roundRect(8.6, -16, 3.6, 10, 1.8);
         ctx.fill();
       }
 
+      // 金色面具（聖白金面煉丹師）
+      if (st.mask) {
+        ctx.fillStyle = 'rgba(234, 179, 8, 0.88)';
+        ctx.beginPath();
+        ctx.roundRect(-10.5, -17.5, 21, 7.2, 3.6);
+        ctx.fill();
+      }
+
+      // 額頭玄奧咒印（幽藍咒印玄術士）
+      if (st.mark) {
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.arc(-5, -20.5, 2.2, 0, Math.PI * 1.6);
+        ctx.stroke();
+      }
+
+      // 9. 狐耳／高髮髻頭飾
       if (st.hairType === 'fox') {
         ctx.fillStyle = st.hair;
         ctx.beginPath();
-        ctx.arc(-8.5, -22, 4.5, 0, Math.PI * 2);
-        ctx.arc(8.5, -22, 4.5, 0, Math.PI * 2);
+        ctx.arc(-9.0, -23.5, 4.8, 0, Math.PI * 2);
+        ctx.arc(9.0, -23.5, 4.8, 0, Math.PI * 2);
         ctx.fill();
         ctx.fillStyle = '#fda4af';
         ctx.beginPath();
-        ctx.arc(-8.5, -21.5, 2.2, 0, Math.PI * 2);
-        ctx.arc(8.5, -21.5, 2.2, 0, Math.PI * 2);
+        ctx.arc(-9.0, -23.0, 2.4, 0, Math.PI * 2);
+        ctx.arc(9.0, -23.0, 2.4, 0, Math.PI * 2);
         ctx.fill();
       } else if (st.hairType === 'bun' || st.hairType === 'ponytail') {
         ctx.fillStyle = st.hair;
         ctx.beginPath();
-        ctx.arc(0, -24.5, 4.4, 0, Math.PI * 2);
+        ctx.arc(0, -26.0, 4.8, 0, Math.PI * 2);
         ctx.fill();
         ctx.fillStyle = st.trim;
         ctx.beginPath();
-        ctx.roundRect(-4.5, -23.5, 9, 3, 1.5);
+        ctx.roundRect(-5.0, -24.8, 10, 3.2, 1.6);
         ctx.fill();
       }
 
+      // 10. 靈動大眼睛（支援雪狐仙女的綠藍雙色異瞳！）
       ctx.fillStyle = isEnemy ? '#f43f5e' : st.eye;
       ctx.beginPath();
-      ctx.arc(-4.2, -12.2, 1.9, 0, Math.PI * 2);
-      ctx.arc(4.2, -12.2, 1.9, 0, Math.PI * 2);
+      ctx.arc(-4.5, -13.2, 2.1, 0, Math.PI * 2);
       ctx.fill();
 
+      ctx.fillStyle = isEnemy ? '#f43f5e' : (st.eye2 || st.eye);
+      ctx.beginPath();
+      ctx.arc(4.5, -13.2, 2.1, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 眼神高光
       ctx.fillStyle = '#ffffff';
       ctx.beginPath();
-      ctx.arc(-4.8, -12.9, 0.75, 0, Math.PI * 2);
-      ctx.arc(3.6, -12.9, 0.75, 0, Math.PI * 2);
+      ctx.arc(-5.1, -13.9, 0.85, 0, Math.PI * 2);
+      ctx.arc(3.9, -13.9, 0.85, 0, Math.PI * 2);
       ctx.fill();
 
-      ctx.fillStyle = 'rgba(251, 113, 133, 0.45)';
+      // 粉嫩腮紅
+      ctx.fillStyle = 'rgba(251, 113, 133, 0.48)';
       ctx.beginPath();
-      ctx.ellipse(-6.8, -9.8, 2.2, 1.3, 0, 0, Math.PI * 2);
-      ctx.ellipse(6.8, -9.8, 2.2, 1.3, 0, 0, Math.PI * 2);
+      ctx.ellipse(-7.2, -10.5, 2.4, 1.4, 0, 0, Math.PI * 2);
+      ctx.ellipse(7.2, -10.5, 2.4, 1.4, 0, 0, Math.PI * 2);
       ctx.fill();
 
-      if (st.hairType === 'elder') {
-        ctx.fillStyle = '#f1f5f9';
+      // 鬍鬚（背劍客／老祖）
+      if (st.beard) {
+        ctx.fillStyle = st.hairType === 'elder' ? '#f1f5f9' : '#18181b';
         ctx.beginPath();
-        ctx.arc(0, -6.5, 4.5, 0, Math.PI);
+        ctx.arc(0, -6.8, 4.8, 0, Math.PI);
         ctx.fill();
       }
 
+      // 11. 專屬神兵與半透明靈氣特效（水龍、玉淨瓶、懸浮金丹、青鋒劍、背劍、翡翠鬼火）
       if (st.aura === 'dragon') {
-        ctx.strokeStyle = 'rgba(56, 189, 248, 0.85)';
-        ctx.lineWidth = 2.6;
-        ctx.lineCap = 'round';
+        const dGrad = ctx.createRadialGradient(-16, -8, 2, -15, -6, 11);
+        dGrad.addColorStop(0, '#e0f2fe');
+        dGrad.addColorStop(0.6, 'rgba(56, 189, 248, 0.85)');
+        dGrad.addColorStop(1, 'rgba(2, 132, 199, 0.3)');
+        ctx.fillStyle = dGrad;
         ctx.beginPath();
-        ctx.arc(-14, -4, 7, 0.2 * Math.PI, 1.6 * Math.PI);
-        ctx.stroke();
-      } else if (st.aura === 'orb' || st.aura === 'bottle') {
-        ctx.fillStyle = st.aura === 'orb' ? '#facc15' : '#e2e8f0';
-        ctx.beginPath();
-        ctx.arc(14, 1 - armSwing, 3.4, 0, Math.PI * 2);
+        ctx.arc(-16, -9, 6.2, 0, Math.PI * 2);
+        ctx.arc(-12, -2, 4.5, 0, Math.PI * 2);
+        ctx.arc(14, -6, 4.2, 0, Math.PI * 2);
         ctx.fill();
-      } else if (st.aura === 'sword') {
-        ctx.save();
-        ctx.translate(14, 1 - armSwing);
-        ctx.rotate(-0.6);
-        ctx.fillStyle = st.trim;
+      } else if (st.aura === 'bottle') {
+        // 手持白玉淨瓶
+        ctx.fillStyle = '#f8fafc';
         ctx.beginPath();
-        ctx.roundRect(-1.8, -10, 3.6, 13, 1.8);
+        ctx.arc(-14.5, 1 + armSwing, 3.8, 0, Math.PI * 2);
+        ctx.roundRect(-16.2, -4 + armSwing, 3.4, 4, 1.5);
+        ctx.fill();
+        ctx.fillStyle = '#fbbf24';
+        ctx.beginPath();
+        ctx.arc(-14.5, 1 + armSwing, 1.5, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (st.aura === 'goldPill') {
+        // 掌心懸浮發光金丹
+        const pGlow = ctx.createRadialGradient(-15, -1, 1, -15, -1, 6);
+        pGlow.addColorStop(0, '#fef9c3');
+        pGlow.addColorStop(0.6, '#facc15');
+        pGlow.addColorStop(1, 'rgba(234, 179, 8, 0)');
+        ctx.fillStyle = pGlow;
+        ctx.beginPath();
+        ctx.arc(-15, -1 + armSwing, 6, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (st.aura === 'jadeSword') {
+        // 手持青光雷紋神劍
+        ctx.save();
+        ctx.translate(-16, 2 + armSwing);
+        ctx.rotate(-0.85);
+        ctx.fillStyle = '#34d399';
+        ctx.beginPath();
+        ctx.roundRect(-2.2, -13, 4.4, 16, 2.2);
+        ctx.fill();
+        ctx.fillStyle = '#fef08a';
+        ctx.beginPath();
+        ctx.roundRect(-4.5, 0, 9, 2.6, 1.3);
         ctx.fill();
         ctx.restore();
+      } else if (st.aura === 'backSword') {
+        // 身後斜背亮銀長劍
+        ctx.save();
+        ctx.translate(10, -14);
+        ctx.rotate(0.75);
+        ctx.fillStyle = '#e2e8f0';
+        ctx.beginPath();
+        ctx.roundRect(-1.8, -14, 3.6, 22, 1.8);
+        ctx.fill();
+        ctx.fillStyle = '#fbbf24';
+        ctx.beginPath();
+        ctx.roundRect(-4.5, 4, 9, 2.5, 1.2);
+        ctx.fill();
+        ctx.restore();
+      } else if (st.aura === 'jadeFlame') {
+        // 雙手結印托起翡翠靈火
+        ctx.fillStyle = 'rgba(16, 185, 129, 0.88)';
+        ctx.beginPath();
+        ctx.arc(0, 4, 5.2, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (st.aura === 'rabbit') {
+        // 腰間可愛白玉小靈兔
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(-8.5, 8, 3.5, 0, Math.PI * 2);
+        ctx.arc(-9.5, 4.2, 1.4, 0, Math.PI * 2);
+        ctx.arc(-7.5, 4.2, 1.4, 0, Math.PI * 2);
+        ctx.fill();
       }
 
+      // 12. 境界功德護體光輪
       if (stageIdx >= 1) {
         ctx.save();
-        ctx.translate(0, -12);
+        ctx.translate(0, -14);
         ctx.rotate(tick * 0.9);
-        ctx.strokeStyle = stageIdx >= 8 ? 'rgba(253, 224, 71, 0.78)' : 'rgba(56, 189, 248, 0.58)';
-        ctx.lineWidth = 1.5;
+        ctx.strokeStyle = stageIdx >= 8 ? 'rgba(253, 224, 71, 0.82)' : 'rgba(56, 189, 248, 0.62)';
+        ctx.lineWidth = 1.6;
         ctx.setLineDash([5, 4]);
         ctx.beginPath();
-        ctx.arc(0, 0, 16.5, 0, Math.PI * 2);
+        ctx.arc(0, 0, 18.0, 0, Math.PI * 2);
         ctx.stroke();
         ctx.restore();
       }
@@ -1886,61 +2058,61 @@
         }
 
         // 7. 繪製主角、道侶(1~3位)與門下弟子(2~10位) SD 迷你 Q 版橫向漫步隊伍
-        const leadX = w * 0.62;
-        const leadY = groundY - 18;
+        const leadX = w * 0.56;
+        const leadY = groundY - 26;
 
         const heroChibi = state ? state.heroStyle : Q_CHIBI_50_STYLES[0];
-        drawSDChibiCharacter(ctx, leadX, leadY, 1.18, heroChibi, sIdx, tick, false);
+        drawSDChibiCharacter(ctx, leadX, leadY, 1.58, heroChibi, sIdx, tick, false);
         if (state) {
           ctx.font = 'bold 11px "Noto Serif TC", sans-serif';
           ctx.fillStyle = '#fef08a';
           ctx.textAlign = 'center';
-          ctx.fillText(`${state.daoName}・${STAGES[sIdx]}`, leadX, leadY + 37);
+          ctx.fillText(`#${String(heroChibi.id).padStart(2, '0')} ${state.daoName}・${STAGES[sIdx]}`, leadX, leadY + 46);
         }
 
         if (state) {
           state.companions.forEach((c, idx) => {
-            const ox = leadX - 48 - idx * 34;
-            const oy = leadY + 3;
-            drawSDChibiCharacter(ctx, ox, oy, 0.9, c.chibi || Q_CHIBI_50_STYLES[3], Math.floor((c.totalLevel - 1) / 10), tick + idx * 0.7, false);
+            const ox = leadX - 62 - idx * 42;
+            const oy = leadY + 5;
+            drawSDChibiCharacter(ctx, ox, oy, 1.15, c.chibi || Q_CHIBI_50_STYLES[3], Math.floor((c.totalLevel - 1) / 10), tick + idx * 0.7, false);
             ctx.font = '10px "Noto Serif TC", sans-serif';
             ctx.fillStyle = '#fbcfe8';
             ctx.textAlign = 'center';
-            ctx.fillText(c.name, ox, oy + 31);
+            ctx.fillText(c.name, ox, oy + 38);
           });
 
-          const followerStartX = leadX - 48 - state.companions.length * 34 - 12;
+          const followerStartX = leadX - 62 - state.companions.length * 42 - 14;
           const showDisciples = Math.min(7, state.disciples.length);
           for (let d = 0; d < showDisciples; d++) {
-            const dx = followerStartX - d * 26;
-            if (dx < 20) break;
-            const dy = leadY + 6 + (d % 2) * 5;
+            const dx = followerStartX - d * 30;
+            if (dx < 24) break;
+            const dy = leadY + 9 + (d % 2) * 5;
             const dStyle = state.disciples[d].chibi || Q_CHIBI_50_STYLES[(d + 1) % Q_CHIBI_50_STYLES.length];
-            drawSDChibiCharacter(ctx, dx, dy, 0.75, dStyle, Math.floor((state.disciples[d].totalLevel - 1) / 10), tick + d * 0.5, false);
+            drawSDChibiCharacter(ctx, dx, dy, 0.92, dStyle, Math.floor((state.disciples[d].totalLevel - 1) / 10), tick + d * 0.5, false);
           }
           if (state.disciples.length > 0) {
             ctx.font = '10px "Noto Serif TC", sans-serif';
             ctx.fillStyle = '#a7f3d0';
             ctx.textAlign = 'center';
-            ctx.fillText(`弟子(${state.disciples.length}人)`, Math.max(55, followerStartX - 40), leadY + 38);
+            ctx.fillText(`弟子(${state.disciples.length}人)`, Math.max(58, followerStartX - 45), leadY + 46);
           }
         }
 
-        // 8. 沿途隨機跳出登場的 50 款 Q 版修仙公仔路人／奇遇靈寵
+        // 8. 沿途隨機跳出登場的 50 款 Q 版修仙公仔路人／奇遇靈寵（放大展示）
         for (let i = randomRoamingChibis.length - 1; i >= 0; i--) {
           const rc = randomRoamingChibis[i];
           rc.x -= rc.speed;
-          if (rc.x < -0.1) {
+          if (rc.x < -0.12) {
             randomRoamingChibis.splice(i, 1);
             continue;
           }
           const rx = rc.x * w;
-          const ry = leadY + rc.yOffset;
-          drawSDChibiCharacter(ctx, rx, ry, 0.92, rc.chibi, sIdx, tick + i * 1.1, false);
-          ctx.font = '9px "Noto Serif TC", sans-serif';
+          const ry = leadY + rc.yOffset + 2;
+          drawSDChibiCharacter(ctx, rx, ry, 1.32, rc.chibi, sIdx, tick + i * 1.1, false);
+          ctx.font = 'bold 10px "Noto Serif TC", sans-serif';
           ctx.fillStyle = '#e0f2fe';
           ctx.textAlign = 'center';
-          ctx.fillText(rc.chibi.name, rx, ry + 30);
+          ctx.fillText(`#${String(rc.chibi.id).padStart(2, '0')} ${rc.chibi.name}`, rx, ry + 40);
         }
 
         // 9. 每季反哺金藍靈光流向主角

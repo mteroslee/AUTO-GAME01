@@ -411,6 +411,54 @@
       mechanism:  { name: '傀儡', productKey: 'puppet',    productName: '千機機關', basePrice: 165 },
       formation:  { name: '陣法', productKey: 'array',     productName: '八卦陣盤', basePrice: 130 },
       vein:       { name: '風水', productKey: 'veinOrb',   productName: '尋脈靈珠', basePrice: 55 }
+    };
+
+    const EQUIP_SLOTS = {
+      weapon: '本命神兵',
+      armor:  '護體仙衣',
+      relic1: '先天法寶一',
+      relic2: '先天法寶二',
+      mount:  '太古坐騎'
+    };
+
+    const EQUIP_NAMES_BY_SLOT = {
+      weapon: ['青鋒劍', '玄鐵重劍', '紫霄雷劍', '太初神劍', '誅仙古劍', '混沌開天斧'],
+      armor:  ['粗布道袍', '流雲法衣', '玄武重鎧', '九天霓裳', '太極陰陽袍', '鴻蒙不滅甲'],
+      relic1: ['八卦銅鏡', '番天印', '乾坤袋', '東皇鐘', '山河社稷圖', '造化玉碟'],
+      relic2: ['定海神珠', '捆仙繩', '陰陽二氣瓶', '玲瓏寶塔', '混沌青蓮', '太極圖'],
+      mount:  ['青風鶴', '踏雲駒', '赤焰麒麟', '九幽冥鳳', '太古應龍', '混沌鯤鵬']
+    };
+
+    const SKILL_SLOTS = {
+      main:   '主修心法',
+      sub:    '輔修秘典',
+      move:   '身法遁術',
+      attack: '攻伐神通',
+      body:   '鍊體護身'
+    };
+
+    const SKILL_NAMES_BY_SLOT = {
+      main:   ['長春吐納訣', '紫霄引雷真經', '太清道德經', '大品天仙訣', '混沌鴻蒙大道經'],
+      sub:    ['斂息隱靈術', '神識化劍訣', '大衍天機算', '陰陽雙修秘典', '造化補天術'],
+      move:   ['御風行', '縮地成寸', '金烏化虹術', '縱地金光', '空間大挪移'],
+      attack: ['庚金劍氣', '掌心五雷法', '三昧真火', '大荒囚天指', '一氣化三清'],
+      body:   ['鐵布衫', '金剛不壞神功', '九轉玄功', '荒古聖體訣', '盤古真身']
+    };
+
+    const NEMESIS_POOL = [
+      { name: '血煞老魔', origin: '幽冥魔宗' },
+      { name: '焚天少主', origin: '離火神教' },
+      { name: '陰山鬼母', origin: '白骨鬼域' },
+      { name: '太虛劍子', origin: '無情劍閣' },
+      { name: '萬毒真君', origin: '百蠱毒淵' },
+      { name: '玄冥妖皇', origin: '北冥妖海' },
+      { name: '天機叛徒', origin: '暗影天機閣' },
+      { name: '九幽魔帝', origin: '域外天魔界' }
+    ];
+
+    const COMPANION_NAMES = ['蘇清雪', '洛璃仙子', '雲韻聖女', '慕容秋水', '南宮婉兒', '葉傾城'];
+    const DISCIPLE_NAMES = ['林小凡', '葉靈兒', '韓立誠', '蕭炎武', '王林川', '石昊天', '唐三藏', '楚風雲', '秦羽墨', '白小純'];
+
     // 50 款 Q 版國風修仙盲盒公仔圖鑑（精細還原立體服飾、披風、異瞳、金面具、咒印、半透明水晶底座與手上法寶特效）
     const Q_CHIBI_50_STYLES = [
       { id: 1,  name: '白衣紅披劍修', robe: '#f8fafc', robe2: '#1e293b', cape: '#dc2626', trim: '#10b981', hair: '#0f172a', hairType: 'ponytail', base: 'jade',    aura: 'jadeSword', eye: '#b45309' },

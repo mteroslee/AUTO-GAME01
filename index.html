@@ -216,15 +216,15 @@
     <div class="max-w-4xl w-full rounded-3xl bg-slate-900 border border-amber-500/40 p-5 sm:p-7 shadow-2xl my-auto">
       <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-4 mb-4">
         <div>
-          <h2 class="font-serif-tc text-xl sm:text-2xl font-black text-amber-300">☯️ 太初命盤推演・降世設定</h2>
-          <p class="text-xs text-slate-400 mt-1">起始先天氣運總點數為 <strong class="text-amber-300">25 點</strong>，每次推演從龐大命庫中隨機顯化 6 項供你抉擇。</p>
-        </div>
-        <div class="flex items-center gap-2">
+        <div class="flex flex-wrap items-center gap-2">
           <span id="creation-points-badge" class="px-3 py-1.5 rounded-xl bg-amber-500/20 border border-amber-400/50 text-amber-200 text-xs sm:text-sm font-bold">
             剩餘氣運：25 / 25 點
           </span>
-          <button onclick="rollAllRandomPool()" class="px-3 py-1.5 rounded-xl bg-purple-600/30 hover:bg-purple-600/50 border border-purple-400/50 text-purple-200 text-xs font-bold transition">
-            🎲 重抽六項天機
+          <button type="button" onclick="rollAllRandomPool()" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-purple-600/50 to-indigo-600/50 hover:from-purple-500/70 hover:to-indigo-500/70 border border-purple-300/60 text-purple-100 text-xs sm:text-sm font-bold shadow-lg transition">
+            🎲 隨機重抽六項選項
+          </button>
+          <button type="button" onclick="randomizeFullSetup()" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-emerald-600/50 to-teal-600/50 hover:from-emerald-500/70 hover:to-teal-500/70 border border-emerald-300/60 text-emerald-100 text-xs sm:text-sm font-bold shadow-lg transition">
+            ✨ 隨機一鍵配點 (25點)
           </button>
         </div>
       </div>
@@ -269,16 +269,16 @@
             <label class="block text-slate-300 font-semibold mb-1">先天體質（凡/靈/王/聖/神品・隨機開 6 項）</label>
             <div id="pool-physiques" class="grid grid-cols-1 gap-1.5"></div>
           </div>
-
-          <div>
-            <label class="block text-slate-300 font-semibold mb-1">先天靈根（隨機開 6 項）</label>
-            <div id="pool-roots" class="grid grid-cols-1 gap-1.5"></div>
-          </div>
+      <div class="mt-5 pt-4 border-t border-slate-800 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" onclick="rollAllRandomPool()" class="px-4 py-2 rounded-xl bg-purple-600/35 hover:bg-purple-600/55 border border-purple-400/50 text-purple-200 text-xs sm:text-sm font-bold transition">
+            🎲 換一批隨機六項
+          </button>
+          <button type="button" onclick="randomizeFullSetup()" class="px-4 py-2 rounded-xl bg-emerald-600/35 hover:bg-emerald-600/55 border border-emerald-400/50 text-emerald-200 text-xs sm:text-sm font-bold transition">
+            ✨ 隨機選定命格
+          </button>
         </div>
-      </div>
-
-      <div class="mt-5 pt-4 border-t border-slate-800 flex items-center justify-end gap-3">
-        <button onclick="startNewGame()" class="px-6 py-2.5 rounded-2xl bg-gradient-to-r from-amber-500 via-yellow-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-black text-sm shadow-xl transition">
+        <button type="button" onclick="startNewGame()" class="px-6 py-2.5 rounded-2xl bg-gradient-to-r from-amber-500 via-yellow-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-black text-sm shadow-xl transition">
           🌟 踏入太初仙途
         </button>
       </div>
@@ -531,6 +531,32 @@
       renderGroup('pool-treasures', currentPools.treasures, 'treasure');
       renderGroup('pool-physiques', currentPools.physiques, 'physique');
       renderGroup('pool-roots', currentPools.roots, 'root');
+    }
+
+    function randomizeFullSetup() {
+      rollAllRandomPool();
+      const daoNames = ['太初道人', '青蓮劍仙', '紫霄真人', '玄黃道君', '九幽冥帝', '逍遙散仙', '混沌道尊', '凌霄神子'];
+      const nameInput = document.getElementById('input-dao-name');
+      if (nameInput) nameInput.value = daoNames[Math.floor(Math.random() * daoNames.length)];
+
+      const artKeys = Object.keys(EIGHT_ARTS_META);
+      const artSel = document.getElementById('select-primary-art');
+      if (artSel) artSel.value = artKeys[Math.floor(Math.random() * artKeys.length)];
+
+      // 在 25 點預算內隨機挑選各項組合
+      for (let attempt = 0; attempt < 40; attempt++) {
+        const bg = currentPools.bgs[Math.floor(Math.random() * currentPools.bgs.length)];
+        const tr = currentPools.treasures[Math.floor(Math.random() * currentPools.treasures.length)];
+        const ph = currentPools.physiques[Math.floor(Math.random() * currentPools.physiques.length)];
+        const rt = currentPools.roots[Math.floor(Math.random() * currentPools.roots.length)];
+        const total = (bg?.cost || 0) + (tr?.cost || 0) + (ph?.cost || 0) + (rt?.cost || 0);
+        if (total <= 25) {
+          creationSelection = { bg, treasure: tr, physique: ph, root: rt };
+          break;
+        }
+      }
+      renderCreationPools();
+      showToast('已為你隨機推演並分配一組 25 點以內的先天命盤！', 'info');
     }
 
     function selectCreationOption(key, idx) {
@@ -1818,68 +1844,121 @@
       ctx.translate(x, y);
       ctx.scale(scale, scale);
 
-      // 腳下祥雲 / 御劍光底
-      const cloudGrad = ctx.createRadialGradient(0, 26, 2, 0, 26, 26);
-      cloudGrad.addColorStop(0, 'rgba(253, 224, 71, 0.55)');
-      cloudGrad.addColorStop(1, 'rgba(56, 189, 248, 0)');
-      ctx.fillStyle = cloudGrad;
-      ctx.beginPath();
-      ctx.ellipse(0, 26, 26, 7, 0, 0, Math.PI * 2);
-      ctx.fill();
+      // 腳下多層柔光祥雲
+      for (let c = -1; c <= 1; c++) {
+        const cloudGrad = ctx.createRadialGradient(c * 11, 25 + Math.abs(c) * 2, 1, c * 11, 25 + Math.abs(c) * 2, 15);
+        cloudGrad.addColorStop(0, 'rgba(255, 251, 235, 0.85)');
+        cloudGrad.addColorStop(0.5, 'rgba(186, 230, 253, 0.35)');
+        cloudGrad.addColorStop(1, 'rgba(56, 189, 248, 0)');
+        ctx.fillStyle = cloudGrad;
+        ctx.beginPath();
+        ctx.ellipse(c * 11, 25 + Math.abs(c) * 2, 15, 5.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
 
-      // 飄逸長髮 / 披風
+      // 背後披風與隨風舞動長髮
+      const sway = Math.sin(tick * 2.8) * 4;
       ctx.fillStyle = hairColor;
       ctx.beginPath();
-      ctx.moveTo(-7, -18);
-      ctx.quadraticCurveTo(-16 + Math.sin(tick * 3) * 3, 2, -12, 20);
-      ctx.lineTo(12, 20);
-      ctx.quadraticCurveTo(16 + Math.sin(tick * 3) * 3, 2, 7, -18);
+      ctx.moveTo(-6, -19);
+      ctx.bezierCurveTo(-18 + sway, -4, -18 + sway * 1.4, 10, -11 + sway, 22);
+      ctx.lineTo(11 + sway, 22);
+      ctx.bezierCurveTo(18 + sway * 1.4, 10, 18 + sway, -4, 6, -19);
       ctx.closePath();
       ctx.fill();
 
-      // 仙袍廣袖身體
+      // 仙裙 / 道袍下擺漸層
+      const robeGrad = ctx.createLinearGradient(0, -10, 0, 24);
+      robeGrad.addColorStop(0, robeColor);
+      robeGrad.addColorStop(1, '#0f172a');
+      ctx.fillStyle = robeGrad;
+      ctx.beginPath();
+      ctx.moveTo(-4, -10);
+      ctx.lineTo(4, -10);
+      ctx.lineTo(17, 23);
+      ctx.quadraticCurveTo(0, 26, -17, 23);
+      ctx.closePath();
+      ctx.fill();
+
+      // 飄逸廣袖與雙手結印
       ctx.fillStyle = robeColor;
       ctx.beginPath();
-      ctx.moveTo(0, -10);
-      ctx.lineTo(-18, 22);
-      ctx.lineTo(18, 22);
+      ctx.moveTo(-4, -8);
+      ctx.quadraticCurveTo(-21, 0, -18, 12 + sway * 0.4);
+      ctx.lineTo(-8, 8);
       ctx.closePath();
       ctx.fill();
 
-      // 金邊道紋
-      ctx.strokeStyle = '#fde047';
-      ctx.lineWidth = 1.2;
       ctx.beginPath();
-      ctx.moveTo(0, -9);
-      ctx.lineTo(-5, 21);
-      ctx.moveTo(0, -9);
-      ctx.lineTo(5, 21);
-      ctx.stroke();
-
-      // 頭部與臉龐
-      ctx.fillStyle = '#fde68a';
-      ctx.beginPath();
-      ctx.arc(0, -17, 7.5, 0, Math.PI * 2);
+      ctx.moveTo(4, -8);
+      ctx.quadraticCurveTo(21, 0, 18, 12 - sway * 0.4);
+      ctx.lineTo(8, 8);
+      ctx.closePath();
       ctx.fill();
 
-      // 仙冠 / 髮簪
+      // 精緻金絲衣領、玉帶與護心鏡
+      ctx.strokeStyle = '#fde047';
+      ctx.lineWidth = 1.3;
+      ctx.beginPath();
+      ctx.moveTo(-4, -10);
+      ctx.lineTo(0, -1);
+      ctx.lineTo(4, -10);
+      ctx.moveTo(-6, 3);
+      ctx.lineTo(6, 3);
+      ctx.stroke();
+
+      ctx.fillStyle = '#38bdf8';
+      ctx.beginPath();
+      ctx.arc(0, 3, 2, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 頭部、耳飾與五官細節
+      ctx.fillStyle = '#ffedd5';
+      ctx.beginPath();
+      ctx.arc(0, -17.5, 7.2, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 精緻眉眼
+      ctx.fillStyle = '#1e293b';
+      ctx.beginPath();
+      ctx.arc(-2.6, -17.2, 0.9, 0, Math.PI * 2);
+      ctx.arc(2.6, -17.2, 0.9, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 仙冠 / 步搖髮簪
       ctx.fillStyle = isFemale ? '#f472b6' : '#fbbf24';
       if (isFemale) {
         ctx.beginPath();
-        ctx.arc(-6, -22, 2.5, 0, Math.PI * 2);
-        ctx.arc(6, -22, 2.5, 0, Math.PI * 2);
+        ctx.arc(-6.5, -21, 2.4, 0, Math.PI * 2);
+        ctx.arc(6.5, -21, 2.4, 0, Math.PI * 2);
+        ctx.fill();
+        // 額心花鈿
+        ctx.fillStyle = '#fb7185';
+        ctx.beginPath();
+        ctx.arc(0, -20.5, 1.1, 0, Math.PI * 2);
         ctx.fill();
       } else {
-        ctx.fillRect(-3.5, -26, 7, 3.5);
+        ctx.beginPath();
+        ctx.moveTo(-4, -24);
+        ctx.lineTo(4, -24);
+        ctx.lineTo(2.5, -28);
+        ctx.lineTo(-2.5, -28);
+        ctx.closePath();
+        ctx.fill();
       }
 
-      // 高階元神光環
-      if (stageIdx >= 3) {
-        ctx.strokeStyle = 'rgba(251, 191, 36, 0.75)';
-        ctx.lineWidth = 1.4;
+      // 背後太極元神光輪
+      if (stageIdx >= 1) {
+        ctx.save();
+        ctx.translate(0, -16);
+        ctx.rotate(tick * 0.8);
+        ctx.strokeStyle = stageIdx >= 8 ? 'rgba(253, 224, 71, 0.85)' : 'rgba(56, 189, 248, 0.65)';
+        ctx.lineWidth = 1.2;
+        ctx.setLineDash([4, 3]);
         ctx.beginPath();
-        ctx.arc(0, -17, 12, 0, Math.PI * 2);
+        ctx.arc(0, 0, 13, 0, Math.PI * 2);
         ctx.stroke();
+        ctx.restore();
       }
 
       ctx.restore();
@@ -1891,158 +1970,258 @@
       if (!canvas || !wrapper) return;
       const ctx = canvas.getContext('2d');
 
-      for (let i = 0; i < 55; i++) {
+      for (let i = 0; i < 65; i++) {
         canvasParticles.push({
           x: Math.random(),
           y: Math.random(),
-          r: 1 + Math.random() * 2.2,
-          vy: 0.001 + Math.random() * 0.0025,
+          r: 0.8 + Math.random() * 2.2,
+          vy: 0.0008 + Math.random() * 0.0022,
           phase: Math.random() * Math.PI * 2
         });
       }
 
+      // 遠景飛鶴與浮空仙峰資料
+      const cranes = [
+        { x: 0.15, y: 0.22, speed: 0.0009, phase: 0 },
+        { x: 0.22, y: 0.26, speed: 0.0009, phase: 1.2 },
+        { x: 0.72, y: 0.18, speed: 0.0007, phase: 2.5 }
+      ];
+
       function resize() {
-        canvas.width = wrapper.clientWidth;
-        canvas.height = wrapper.clientHeight;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = wrapper.clientWidth;
+        const h = wrapper.clientHeight;
+        canvas.width = w * dpr;
+        canvas.height = h * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       }
       window.addEventListener('resize', resize);
       resize();
 
       let tick = 0;
       function loop() {
-        tick += 0.025;
-        const w = canvas.width;
-        const h = canvas.height;
+        tick += 0.024;
+        const w = wrapper.clientWidth;
+        const h = wrapper.clientHeight;
         const rIdx = state ? state.realmIdx : 0;
         const sIdx = state ? state.stageIdx : 0;
 
-        // 1. 界域背景漸層與日輪/星月
+        // 1. 多層次三界天空漸層與極光星雲
         const grad = ctx.createLinearGradient(0, 0, 0, h);
         if (rIdx === 0) {
-          grad.addColorStop(0, '#071b24');
-          grad.addColorStop(1, '#103142');
+          grad.addColorStop(0, '#04131c');
+          grad.addColorStop(0.55, '#0b2938');
+          grad.addColorStop(1, '#134e4a');
         } else if (rIdx === 1) {
-          grad.addColorStop(0, '#1c0c36');
-          grad.addColorStop(1, '#341254');
+          grad.addColorStop(0, '#130726');
+          grad.addColorStop(0.55, '#2e1065');
+          grad.addColorStop(1, '#4c1d95');
         } else {
-          grad.addColorStop(0, '#211505');
-          grad.addColorStop(1, '#422808');
+          grad.addColorStop(0, '#1c1103');
+          grad.addColorStop(0.55, '#451a03');
+          grad.addColorStop(1, '#78350f');
         }
         ctx.fillStyle = grad;
         ctx.fillRect(0, 0, w, h);
 
-        // 仙輪大日 / 太陰月華
-        const sunX = w * 0.82;
-        const sunY = h * 0.22;
-        const sunGrad = ctx.createRadialGradient(sunX, sunY, 4, sunX, sunY, 38);
-        sunGrad.addColorStop(0, rIdx === 2 ? 'rgba(253, 224, 71, 0.9)' : 'rgba(248, 250, 252, 0.75)');
+        // 星河微光帶
+        ctx.save();
+        ctx.globalAlpha = 0.25;
+        const nebula = ctx.createRadialGradient(w * 0.35, h * 0.25, 10, w * 0.35, h * 0.25, w * 0.45);
+        nebula.addColorStop(0, rIdx === 2 ? '#fbbf24' : rIdx === 1 ? '#c084fc' : '#38bdf8');
+        nebula.addColorStop(1, 'transparent');
+        ctx.fillStyle = nebula;
+        ctx.fillRect(0, 0, w, h);
+        ctx.restore();
+
+        // 仙輪大日 / 太陰月華光暈
+        const sunX = w * 0.84;
+        const sunY = h * 0.2;
+        const sunGrad = ctx.createRadialGradient(sunX, sunY, 3, sunX, sunY, 48);
+        sunGrad.addColorStop(0, 'rgba(255, 251, 235, 0.95)');
+        sunGrad.addColorStop(0.35, rIdx === 2 ? 'rgba(251, 191, 36, 0.45)' : 'rgba(125, 211, 252, 0.35)');
         sunGrad.addColorStop(1, 'rgba(253, 224, 71, 0)');
         ctx.fillStyle = sunGrad;
         ctx.beginPath();
-        ctx.arc(sunX, sunY, 38, 0, Math.PI * 2);
+        ctx.arc(sunX, sunY, 48, 0, Math.PI * 2);
         ctx.fill();
 
-        // 2. 遠山與浮空仙島
-        ctx.fillStyle = rIdx === 0 ? 'rgba(16, 185, 129, 0.14)' : rIdx === 1 ? 'rgba(168, 85, 247, 0.16)' : 'rgba(245, 158, 11, 0.18)';
+        // 2. 浮空仙島與靈泉瀑布
+        const islands = [
+          { ix: w * 0.14, iy: h * 0.36 + Math.sin(tick * 0.8) * 4, rx: 34, ry: 12 },
+          { ix: w * 0.86, iy: h * 0.42 + Math.cos(tick * 0.7) * 4, rx: 28, ry: 10 }
+        ];
+        islands.forEach(isl => {
+          ctx.fillStyle = rIdx === 2 ? '#78350f' : '#1e293b';
+          ctx.beginPath();
+          ctx.moveTo(isl.ix - isl.rx, isl.iy);
+          ctx.lineTo(isl.ix + isl.rx, isl.iy);
+          ctx.lineTo(isl.ix + isl.rx * 0.4, isl.iy + isl.ry * 2.4);
+          ctx.lineTo(isl.ix, isl.iy + isl.ry * 3.1);
+          ctx.lineTo(isl.ix - isl.rx * 0.4, isl.iy + isl.ry * 2.4);
+          ctx.closePath();
+          ctx.fill();
+
+          // 島頂蒼翠仙草與飛瀑
+          ctx.fillStyle = rIdx === 2 ? '#f59e0b' : '#10b981';
+          ctx.fillRect(isl.ix - isl.rx * 0.85, isl.iy - 2, isl.rx * 1.7, 3);
+          ctx.fillStyle = 'rgba(186, 230, 253, 0.45)';
+          ctx.fillRect(isl.ix - 2, isl.iy + 2, 4, 34 + Math.sin(tick * 4) * 4);
+        });
+
+        // 遠景掠空仙鶴
+        cranes.forEach(cr => {
+          cr.x += cr.speed;
+          if (cr.x > 1.05) cr.x = -0.05;
+          const cxPos = cr.x * w;
+          const cyPos = cr.y * h + Math.sin(tick * 2 + cr.phase) * 4;
+          const wing = Math.sin(tick * 6 + cr.phase) * 4;
+          ctx.strokeStyle = 'rgba(248, 250, 252, 0.7)';
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          ctx.moveTo(cxPos - 7, cyPos - wing);
+          ctx.quadraticCurveTo(cxPos - 3, cyPos - 3, cxPos, cyPos);
+          ctx.quadraticCurveTo(cxPos + 3, cyPos - 3, cxPos + 7, cyPos - wing);
+          ctx.stroke();
+        });
+
+        // 3. 雙層水墨遠山與雲海
+        ctx.fillStyle = rIdx === 0 ? 'rgba(15, 118, 110, 0.24)' : rIdx === 1 ? 'rgba(107, 33, 168, 0.25)' : 'rgba(180, 83, 9, 0.26)';
         ctx.beginPath();
         ctx.moveTo(0, h);
-        for (let x = 0; x <= w; x += 18) {
-          const y = h * 0.74 + Math.sin(x * 0.012 + tick * 0.25) * 14 + Math.cos(x * 0.025) * 8;
+        for (let x = 0; x <= w; x += 14) {
+          const y = h * 0.7 + Math.sin(x * 0.01 + tick * 0.15) * 16 + Math.cos(x * 0.024) * 9;
           ctx.lineTo(x, y);
         }
         ctx.lineTo(w, h);
         ctx.closePath();
         ctx.fill();
 
-        // 3. 靈氣光點漂浮
+        ctx.fillStyle = rIdx === 0 ? 'rgba(6, 78, 59, 0.42)' : rIdx === 1 ? 'rgba(59, 7, 100, 0.45)' : 'rgba(120, 53, 15, 0.45)';
+        ctx.beginPath();
+        ctx.moveTo(0, h);
+        for (let x = 0; x <= w; x += 14) {
+          const y = h * 0.8 + Math.cos(x * 0.015 - tick * 0.2) * 12 + Math.sin(x * 0.03) * 6;
+          ctx.lineTo(x, y);
+        }
+        ctx.lineTo(w, h);
+        ctx.closePath();
+        ctx.fill();
+
+        // 4. 靈氣光點漂浮
         canvasParticles.forEach(p => {
           p.y -= p.vy;
           if (p.y < 0) { p.y = 1; p.x = Math.random(); }
           const px = p.x * w + Math.sin(tick + p.phase) * 8;
           const py = p.y * h;
-          ctx.fillStyle = rIdx === 2 ? 'rgba(253, 224, 71, 0.65)' : 'rgba(125, 211, 252, 0.55)';
+          ctx.fillStyle = rIdx === 2 ? 'rgba(253, 224, 71, 0.7)' : 'rgba(125, 211, 252, 0.65)';
           ctx.beginPath();
           ctx.arc(px, py, p.r, 0, Math.PI * 2);
           ctx.fill();
         });
 
         const cx = w * 0.5;
-        const cy = h * 0.54 + Math.sin(tick * 1.6) * 4;
+        const cy = h * 0.55 + Math.sin(tick * 1.6) * 4;
 
-        // 4. 腳下旋轉護山八卦大陣
+        // 5. 腳下精細太極八卦護山大陣
         ctx.save();
-        ctx.translate(cx, cy + 24);
-        ctx.scale(1, 0.36);
-        ctx.rotate(tick * 0.5);
-        ctx.strokeStyle = 'rgba(251, 191, 36, 0.35)';
+        ctx.translate(cx, cy + 25);
+        ctx.scale(1, 0.35);
+        ctx.rotate(tick * 0.45);
+        const arrayR = 62 + sIdx * 2.2;
+        ctx.strokeStyle = 'rgba(251, 191, 36, 0.55)';
         ctx.lineWidth = 2;
         ctx.beginPath();
-        ctx.arc(0, 0, 56 + sIdx * 2, 0, Math.PI * 2);
+        ctx.arc(0, 0, arrayR, 0, Math.PI * 2);
         ctx.stroke();
+
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.45)';
+        ctx.lineWidth = 1.4;
         ctx.beginPath();
-        ctx.arc(0, 0, 38, 0, Math.PI * 2);
+        ctx.arc(0, 0, arrayR * 0.72, 0, Math.PI * 2);
         ctx.stroke();
+
+        // 八卦方位光柱節點
         for (let k = 0; k < 8; k++) {
           const a = (k * Math.PI) / 4;
+          const nx = Math.cos(a) * arrayR;
+          const ny = Math.sin(a) * arrayR;
           ctx.beginPath();
-          ctx.moveTo(Math.cos(a) * 38, Math.sin(a) * 38);
-          ctx.lineTo(Math.cos(a) * (56 + sIdx * 2), Math.sin(a) * (56 + sIdx * 2));
+          ctx.moveTo(Math.cos(a) * arrayR * 0.72, Math.sin(a) * arrayR * 0.72);
+          ctx.lineTo(nx, ny);
           ctx.stroke();
+
+          ctx.fillStyle = '#fde047';
+          ctx.beginPath();
+          ctx.arc(nx, ny, 3, 0, Math.PI * 2);
+          ctx.fill();
         }
         ctx.restore();
 
-        // 5. 環繞飛劍陣 (繪製真實小飛劍圖形)
-        const swords = Math.min(10, 1 + Math.floor(sIdx / 1.5));
+        // 6. 精緻流光飛劍陣（含劍身、劍格與拖尾劍氣）
+        const swords = Math.min(12, 2 + Math.floor(sIdx / 1.3));
         for (let s = 0; s < swords; s++) {
-          const ang = tick * 1.5 + (s * Math.PI * 2) / swords;
-          const sx = cx + Math.cos(ang) * 64;
-          const sy = cy + Math.sin(ang) * 20;
+          const ang = tick * 1.45 + (s * Math.PI * 2) / swords;
+          const sx = cx + Math.cos(ang) * 72;
+          const sy = cy + Math.sin(ang) * 22;
           ctx.save();
           ctx.translate(sx, sy);
           ctx.rotate(ang + Math.PI / 2);
-          ctx.fillStyle = '#fde047';
+
+          // 拖尾劍氣
+          const trail = ctx.createLinearGradient(0, 4, 0, 18);
+          trail.addColorStop(0, 'rgba(253, 224, 71, 0.65)');
+          trail.addColorStop(1, 'rgba(253, 224, 71, 0)');
+          ctx.fillStyle = trail;
+          ctx.fillRect(-1.5, 4, 3, 14);
+
+          // 劍鋒與劍格
+          ctx.fillStyle = '#fef08a';
           ctx.beginPath();
-          ctx.moveTo(0, -8);
-          ctx.lineTo(2.5, 4);
-          ctx.lineTo(-2.5, 4);
+          ctx.moveTo(0, -10);
+          ctx.lineTo(2.4, 3);
+          ctx.lineTo(-2.4, 3);
           ctx.closePath();
           ctx.fill();
+
+          ctx.fillStyle = '#f59e0b';
+          ctx.fillRect(-4, 3, 8, 1.8);
           ctx.restore();
         }
 
-        // 6. 中央主角仙俠人物繪製
+        // 7. 中央主角仙俠人物繪製
         const mainRobe = rIdx === 2 ? '#d97706' : rIdx === 1 ? '#7e22ce' : '#0284c7';
-        drawImmortalCharacter(ctx, cx, cy, 1.15, mainRobe, '#1e293b', false, sIdx, tick);
+        drawImmortalCharacter(ctx, cx, cy, 1.22, mainRobe, '#0f172a', false, sIdx, tick);
         if (state) {
           ctx.font = 'bold 11px "Noto Serif TC", sans-serif';
           ctx.fillStyle = '#fef08a';
           ctx.textAlign = 'center';
-          ctx.fillText(`${state.daoName}・${STAGES[sIdx]}`, cx, cy + 44);
+          ctx.fillText(`${state.daoName}・${STAGES[sIdx]}`, cx, cy + 46);
         }
 
-        // 7. 左側道侶群像 (1~3位) 與右側弟子群像 (2~10位)
+        // 8. 左側道侶群像 (1~3位) 與右側弟子群像 (2~10位)
         if (state) {
           state.companions.forEach((c, idx) => {
-            const ox = cx - 88 - idx * 34;
+            const ox = cx - 95 - idx * 36;
             const oy = cy + 12 + Math.sin(tick * 1.5 + idx) * 3;
-            drawImmortalCharacter(ctx, ox, oy, 0.78, '#db2777', '#31102f', true, Math.floor((c.totalLevel - 1) / 10), tick + idx);
+            drawImmortalCharacter(ctx, ox, oy, 0.84, '#db2777', '#31102f', true, Math.floor((c.totalLevel - 1) / 10), tick + idx);
             ctx.font = '10px "Noto Serif TC", sans-serif';
             ctx.fillStyle = '#fbcfe8';
             ctx.textAlign = 'center';
-            ctx.fillText(c.name, ox, oy + 30);
+            ctx.fillText(c.name, ox, oy + 31);
           });
 
           const showDisciples = Math.min(8, state.disciples.length);
           for (let d = 0; d < showDisciples; d++) {
-            const dx = cx + 86 + (d % 4) * 28;
-            const dy = cy + 6 + Math.floor(d / 4) * 28 + Math.cos(tick * 1.5 + d) * 2;
-            drawImmortalCharacter(ctx, dx, dy, 0.62, '#059669', '#0f172a', d % 2 === 1, Math.floor((state.disciples[d].totalLevel - 1) / 10), tick + d);
+            const dx = cx + 92 + (d % 4) * 29;
+            const dy = cy + 6 + Math.floor(d / 4) * 29 + Math.cos(tick * 1.5 + d) * 2;
+            drawImmortalCharacter(ctx, dx, dy, 0.66, '#059669', '#0f172a', d % 2 === 1, Math.floor((state.disciples[d].totalLevel - 1) / 10), tick + d);
           }
           if (state.disciples.length > 0) {
             ctx.font = '10px "Noto Serif TC", sans-serif';
             ctx.fillStyle = '#a7f3d0';
             ctx.textAlign = 'center';
-            ctx.fillText(`門下弟子(${state.disciples.length}人)`, cx + 125, cy + 56);
+            ctx.fillText(`門下弟子(${state.disciples.length}人)`, cx + 132, cy + 58);
           }
         }
 

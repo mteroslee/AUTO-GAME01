@@ -770,6 +770,21 @@
     // ==================== 3. 遊戲主狀態與核心演算法 ====================
     let state = null;
 
+    function getHeroTotalLevel() {
+      if (!state) return 1;
+      return Math.max(1, Math.min(150, state.stageIdx * 10 + state.subLayer));
+    }
+
+    function clampFollowerLevelAndOverflow(follower, overflowBag) {
+      const heroLv = getHeroTotalLevel();
+      const maxAllowed = Math.min(149, heroLv); // 絕不可能比主角高，亦不可先於主角合道(150)
+      if (follower.totalLevel > maxAllowed) {
+        const excess = follower.totalLevel - maxAllowed;
+        follower.totalLevel = maxAllowed;
+        if (overflowBag) overflowBag.excessLevels += excess;
+      }
+    }
+
     function levelToStageText(totalLv) {
       const clamped = Math.max(1, Math.min(150, Math.floor(totalLv || 1)));
       const sIdx = Math.min(STAGES.length - 1, Math.floor((clamped - 1) / 10));
@@ -1038,41 +1053,41 @@
           triggerCanvasFx('cultivate', `仙市觀寶 +${gain}`);
         }
       } else if (choice.type === 'refine') {
-        const eq = state.equipped[choice.slot];
-        if (eq) {
-          eq.refine = (eq.refine || 0) + 1;
-          addLog(`🔥 祭煉【${eq.name}】至 +${eq.refine} 重禁制，神兵鋒芒更盛！`);
-          triggerCanvasFx('treasure', `祭煉 +${eq.refine}`);
+        const curEq = state.equipped[choice.slot];
+        if (curEq && state.money >= choice.cost) {
+          state.money -= choice.cost;
+          curEq.refine = (curEq.refine || 0) + 1;
+          addLog(`🔥 耗費 ${choice.cost} 祭煉【${curEq.name}】，禁制提升至 +${curEq.refine} 重！`);
+          triggerCanvasFx('treasure', `祭煉 +${curEq.refine}`);
+        } else {
+          const gain = Math.floor(30 * mult);
+          gainMana(gain);
+          addLog(`🔥 靜心溫養本命法寶，靈力反哺 +${gain}。`);
+          triggerCanvasFx('cultivate', `溫養法寶 +${gain}`);
         }
       } else if (choice.type === 'skill') {
         if (state.money >= choice.cost) {
           state.money -= choice.cost;
-          const curSk = state.equippedSkills[choice.slot];
-          if (curSk && curSk.name === choice.skillName) {
-            curSk.level = Math.min(10, (curSk.level || 1) + 1);
-            addLog(`🏛️ 深入參悟《${choice.skillName}》，熟練度提升至 Lv.${curSk.level}！`);
+          const existing = state.equippedSkills[choice.slot];
+          if (existing && existing.name === choice.skillName) {
+            existing.level = Math.min(10, (existing.level || 1) + 1);
+            addLog(`🏛️ 參悟《${choice.skillName}》更深一層，熟練度提升至 Lv.${existing.level}！`);
           } else {
             state.equippedSkills[choice.slot] = {
               name: choice.skillName,
               power: choice.skillPower,
               level: 1
             };
-            addLog(`🏛️ 參悟古修遺府傳承，習得《${choice.skillName}》（${SKILL_SLOTS[choice.slot]}）！`);
+            addLog(`🏛️ 耗費 ${choice.cost} 參悟古修遺府《${choice.skillName}》，裝備於${SKILL_SLOTS[choice.slot]}！`);
           }
           triggerCanvasFx('cultivate', `悟道：《${choice.skillName}》`);
         } else {
-          state.insight += 1;
-          gainMana(Math.floor(26 * mult));
-          addLog(`🏛️ 觀摩古修石碑，悟性 +1！`);
-          triggerCanvasFx('cultivate', `悟性 +1`);
+          const gain = Math.floor(26 * mult);
+          gainMana(gain);
+          addLog(`🏛️ 觀摩遺府石刻有所領悟，修為精進 +${gain}。`);
+          triggerCanvasFx('cultivate', `石刻悟道 +${gain}`);
         }
       } else if (choice.type === 'battle') {
-        const lootMoney = Math.floor((65 + state.luck * 6) * mult);
-        const lootMana = Math.floor((32 + state.root * 3) * mult);
-        state.money += lootMoney;
-        gainMana(lootMana);
-
-        // 遭遇宿敵
         const tpl = NEMESIS_POOL[Math.floor(Math.random() * NEMESIS_POOL.length)];
         let nem = state.nemeses.find(n => n.name === tpl.name);
         if (!nem) {
@@ -1081,20 +1096,19 @@
             origin: tpl.origin,
             firstStage: STAGES[state.stageIdx],
             clashes: 1,
-            status: '激戰鎮壓・結下死仇'
+            status: '激戰結怨・暫退避鋒'
           };
           state.nemeses.push(nem);
-          addLog(`⚔️ 秘境奪寶激戰【${nem.name}】（${nem.origin}），將其擊退結下宿敵因果！奪得靈石 +${lootMoney}、修為 +${lootMana}。`);
         } else {
           nem.clashes += 1;
-          if (nem.clashes >= 3) {
-            nem.status = `第 ${nem.clashes} 次交鋒・宿命斬滅`;
-            addLog(`⚔️ 再遇宿敵【${nem.name}】（第 ${nem.clashes} 次交手），祭出本命神通將其徹底斬滅！`);
-          } else {
-            nem.status = `交鋒 ${nem.clashes} 次・道心受挫敗走`;
-            addLog(`⚔️ 宿敵【${nem.name}】尋仇而來，第 ${nem.clashes} 次交鋒再度將其重創擊退！`);
-          }
+          if (nem.clashes >= 3) nem.status = '宿命對決・徹底斬滅';
+          else nem.status = '再度交鋒・重創遁逃';
         }
+        const lootMoney = Math.floor((60 + state.luck * 8) * mult);
+        const lootMana = Math.floor(34 * mult);
+        state.money += lootMoney;
+        gainMana(lootMana);
+        addLog(`⚔️ 雲遊秘境激戰【${tpl.origin}・${tpl.name}】，大勝奪得靈石 +${lootMoney}、修為 +${lootMana}！`);
         triggerCanvasFx('battle', `激戰：${tpl.name}`);
       } else if (choice.type === 'bounty') {
         const artMeta = EIGHT_ARTS_META[state.primaryArt];
@@ -1265,7 +1279,7 @@
       }
       const used = state.companions.map(c => c.name);
       const name = COMPANION_NAMES.find(n => !used.includes(n)) || `仙子・${state.companions.length + 1}`;
-      const initLv = Math.max(1, state.stageIdx * 10 + 1);
+      const initLv = Math.max(1, Math.min(getHeroTotalLevel(), state.stageIdx * 10 + 1));
       const femalePool = Q_CHIBI_50_STYLES.filter(s => ['long', 'fox'].includes(s.hairType));
       const pickedChibi = femalePool[Math.floor(Math.random() * femalePool.length)] || getRandomChibiStyle();
       state.companions.push({ name, title: '雙修道侶', totalLevel: initLv, affinity: 85, chibi: pickedChibi });
@@ -1282,7 +1296,7 @@
       }
       const used = state.disciples.map(d => d.name);
       const name = DISCIPLE_NAMES.find(n => !used.includes(n)) || `真傳弟子・${state.disciples.length + 1}`;
-      const initLv = Math.max(1, Math.floor((state.stageIdx * 10 + 1) * 0.7));
+      const initLv = Math.max(1, Math.min(getHeroTotalLevel(), Math.floor((state.stageIdx * 10 + 1) * 0.7)));
       const pickedChibi = getRandomChibiStyle();
       state.disciples.push({ name, totalLevel: initLv, chibi: pickedChibi });
       addLog(`🎓 開山收徒！收入【${name}】（${pickedChibi.name}）為門下弟子（目前共 ${state.disciples.length} 位弟子）！`);

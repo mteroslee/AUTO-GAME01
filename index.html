@@ -3,366 +3,371 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>太初長生錄：因果編年史（圖像化動態版）</title>
+  <title>太初長生錄：因果編年史（Q版橫向動態版）</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;700;900&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;700;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     body {
-      font-family: 'Inter', 'Noto Serif TC', sans-serif;
-      background: radial-gradient(circle at top, #0f172a 0%, #060913 100%);
-      color: #f8fafc;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #060913;
+      color: #e2e8f0;
+      overflow-x: hidden;
     }
     .font-serif-tc {
       font-family: 'Noto Serif TC', serif;
     }
-    ::-webkit-scrollbar { width: 6px; height: 6px; }
-    ::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.6); }
-    ::-webkit-scrollbar-thumb { background: rgba(245, 158, 11, 0.35); border-radius: 9999px; }
-    ::-webkit-scrollbar-thumb:hover { background: rgba(245, 158, 11, 0.65); }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0f172a;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #475569;
+    }
   </style>
 </head>
-<body class="min-h-screen flex flex-col overflow-x-hidden selection:bg-amber-500/30 selection:text-amber-200">
+<body class="min-h-screen flex flex-col bg-gradient-to-b from-slate-950 via-[#090d1c] to-slate-950">
 
-  <!-- 頂部導覽儀表列 -->
-  <header class="sticky top-0 z-30 bg-slate-950/90 backdrop-blur-md border-b border-amber-500/20 px-3 sm:px-6 py-3">
-    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+  <!-- 頂部導覽欄 -->
+  <header class="sticky top-0 z-30 backdrop-blur-md bg-slate-950/85 border-b border-amber-500/20 px-4 py-3">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
       <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-500/30 to-purple-600/30 border border-amber-400/40 flex items-center justify-center text-xl shadow-lg shadow-amber-500/10">
-          ☯️
+        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center text-slate-950 font-serif-tc font-black text-xl shadow-lg shadow-amber-500/20">
+          太
         </div>
         <div>
-          <h1 class="font-serif-tc text-lg sm:text-xl font-black bg-gradient-to-r from-amber-200 via-yellow-300 to-amber-500 bg-clip-text text-transparent">
+          <h1 class="font-serif-tc font-bold text-base sm:text-lg text-amber-300 tracking-wide">
             太初長生錄：因果編年史
           </h1>
-          <p class="text-[11px] sm:text-xs text-slate-400">
-            全圖形化仙途演武畫境・一分鐘 120 回合自動推進・三界十五階因果輪迴
+          <p class="text-[11px] text-slate-400">
+            SD迷你橫向歷練・50款Q版公仔隨機登場・自動不斷五選一（1分鐘120回合）
           </p>
         </div>
       </div>
 
       <div class="flex flex-wrap items-center gap-2">
-        <button id="btn-auto-play" onclick="toggleAutoPlay()" class="px-3.5 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/50 text-amber-200 text-xs sm:text-sm font-bold transition shadow-md">
+        <button id="btn-auto-play" onclick="toggleAutoPlay()" class="px-3.5 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/50 text-amber-200 text-xs font-semibold transition flex items-center gap-1.5 shadow">
           ▶️ 自動推演 (1分鐘120回合)
         </button>
-        <button onclick="openSaveModal()" class="px-3 py-2 rounded-xl bg-slate-800/80 hover:bg-slate-700 border border-slate-600/60 text-slate-200 text-xs sm:text-sm font-semibold transition">
-          💾 天道存檔
+        <button onclick="openDaoSummaryModal()" class="px-3 py-2 rounded-xl bg-purple-500/20 hover:bg-purple-500/30 border border-purple-400/40 text-purple-200 text-xs font-semibold transition">
+          📜 大道總結與宿敵
         </button>
-        <button onclick="openCreationModal(false)" class="px-3 py-2 rounded-xl bg-indigo-600/30 hover:bg-indigo-600/45 border border-indigo-400/40 text-indigo-200 text-xs sm:text-sm font-semibold transition">
-          ♻️ 重開仙途
+        <button onclick="openCreationModal()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-semibold transition">
+          🔄 重開仙途
         </button>
       </div>
     </div>
   </header>
 
-  <!-- Toast 提示框 -->
-  <div id="toast-container" class="fixed top-20 right-4 z-50 flex flex-col gap-2 pointer-events-none max-w-sm"></div>
+  <!-- 浮動訊息提示 -->
+  <div id="toast-container" class="fixed top-16 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
-  <!-- 主遊戲雙欄佈局 -->
-  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 grid grid-cols-1 lg:grid-cols-12 gap-4">
+  <!-- 主遊戲區 -->
+  <main class="flex-1 max-w-7xl w-full mx-auto p-3 sm:p-4 grid grid-cols-1 lg:grid-cols-12 gap-4">
 
-    <!-- 左側欄：修士命盤、境界、八藝、裝備與道侶弟子 -->
-    <aside class="lg:col-span-5 flex flex-col gap-4">
+    <!-- 左側：修士命格、修為進度、裝備功法與道侶弟子 -->
+    <div class="lg:col-span-5 flex flex-col gap-4">
 
-      <!-- 修士核心境界卡 -->
-      <section class="rounded-2xl bg-slate-900/80 border border-slate-800 p-4 shadow-xl">
-        <div class="flex items-start justify-between gap-2 mb-3">
+      <!-- 修士核心面板 -->
+      <section class="rounded-2xl bg-slate-900/80 border border-amber-500/25 p-4 shadow-xl">
+        <div class="flex items-start justify-between gap-2">
           <div>
-            <div class="flex items-center gap-2 flex-wrap">
+            <div class="flex items-center gap-2">
               <span id="ui-dao-name" class="font-serif-tc text-xl font-bold text-amber-300">太初道人</span>
-              <span id="ui-reincarnation-badge" class="px-2 py-0.5 rounded-full text-[11px] bg-purple-500/20 border border-purple-400/40 text-purple-200">第 1 世</span>
-              <span id="ui-realm-badge" class="px-2 py-0.5 rounded-full text-[11px] bg-emerald-500/20 border border-emerald-400/40 text-emerald-200">下界・凡塵修真界</span>
+              <span id="ui-realm-badge" class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-sky-500/20 text-sky-300 border border-sky-400/30">下界・凡塵修真界</span>
             </div>
-            <p id="ui-origin-summary" class="text-xs text-slate-400 mt-1">背景：草根孤兒 ｜ 靈根：五行雜靈根 ｜ 體質：凡胎道體</p>
-            <p id="ui-treasure-summary" class="text-xs text-amber-300/90 mt-0.5">先天至寶：未攜帶</p>
+            <p id="ui-origin-summary" class="text-xs text-slate-400 mt-1">山村採藥童｜無先天至寶｜凡胎道體｜五行雜靈根</p>
           </div>
-          <button id="btn-view-summary" onclick="openDaoSummaryModal()" class="hidden px-2.5 py-1.5 rounded-xl bg-gradient-to-r from-amber-500 to-yellow-500 text-slate-950 font-bold text-xs shadow-lg">
-            🏆 合道總結
-          </button>
+          <div class="text-right">
+            <div class="text-xs text-slate-400">歲月歷練</div>
+            <div id="ui-turn-age" class="font-serif-tc text-sm font-bold text-amber-200">第 1 季（16 歲）</div>
+          </div>
         </div>
 
-        <!-- 境界與法力進度條 -->
-        <div class="rounded-xl bg-slate-950/80 border border-amber-500/25 p-3 mb-3">
+        <!-- 境界與突破條 -->
+        <div class="mt-4 p-3 rounded-xl bg-slate-950/70 border border-slate-800">
           <div class="flex items-center justify-between mb-1.5">
-            <span id="ui-stage-name" class="font-serif-tc text-base font-bold text-amber-300">練氣 第 1 層</span>
-            <span id="ui-mana-text" class="text-xs text-slate-300">0 / 100</span>
+            <span id="ui-stage-label" class="font-serif-tc font-bold text-base text-emerald-300">練氣 第 1 層</span>
+            <span id="ui-mana-text" class="text-xs text-slate-300">0 / 100 法力</span>
           </div>
           <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden">
-            <div id="ui-mana-bar" class="h-full bg-gradient-to-r from-amber-500 via-yellow-400 to-emerald-400 transition-all duration-300" style="width: 0%"></div>
+            <div id="ui-mana-bar" class="h-full bg-gradient-to-r from-emerald-500 via-teal-400 to-amber-300 transition-all duration-300" style="width: 0%"></div>
           </div>
           <div class="mt-2.5 flex flex-wrap items-center justify-between gap-2">
-            <span id="ui-time-text" class="text-xs text-slate-400">太初 1 年・春（第 1 季）｜ 壽元 16 / 100 歲</span>
-            <div class="flex items-center gap-1.5">
-              <button id="btn-breakthrough" onclick="triggerManualBreakthrough()" class="hidden px-3 py-1 rounded-lg bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-bold text-xs shadow animate-pulse">
-                ⚡ 破境大階層
+            <span id="ui-lifespan" class="text-xs text-slate-400">壽元：16 / 120 載</span>
+            <div class="flex gap-2">
+              <button id="btn-ascend" onclick="ascendRealm()" class="hidden px-2.5 py-1 rounded-lg bg-indigo-500/30 hover:bg-indigo-500/50 border border-indigo-400 text-indigo-200 text-xs font-semibold animate-pulse">
+                ✨ 破碎虛空飛昇
               </button>
-              <button id="btn-ascend" onclick="ascendRealm()" class="hidden px-3 py-1 rounded-lg bg-gradient-to-r from-cyan-500 to-indigo-500 hover:from-cyan-400 hover:to-indigo-400 text-white font-bold text-xs shadow">
-                🌌 破界飛昇
+              <button id="btn-breakthrough" onclick="triggerManualBreakthrough()" class="hidden px-3 py-1 rounded-lg bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950 text-xs font-bold shadow">
+                ⚡ 渡劫突破大階層
               </button>
             </div>
           </div>
         </div>
 
-        <!-- 核心數值格 -->
-        <div class="grid grid-cols-4 gap-2 text-center">
-          <div class="rounded-xl bg-slate-950/70 border border-slate-800 p-2">
+        <!-- 核心數值與資產 -->
+        <div class="grid grid-cols-3 gap-2 mt-3 text-center">
+          <div class="p-2 rounded-xl bg-slate-950/60 border border-slate-800/80">
             <div class="text-[11px] text-slate-400">綜合戰力</div>
-            <div id="ui-power" class="text-sm font-bold text-rose-300 mt-0.5">15</div>
+            <div id="ui-power" class="font-bold text-sm text-rose-300 mt-0.5">120</div>
           </div>
-          <div class="rounded-xl bg-slate-950/70 border border-slate-800 p-2">
-            <div class="text-[11px] text-slate-400">先天悟性</div>
-            <div id="ui-comprehension" class="text-sm font-bold text-sky-300 mt-0.5">10</div>
-          </div>
-          <div class="rounded-xl bg-slate-950/70 border border-slate-800 p-2">
+          <div class="p-2 rounded-xl bg-slate-950/60 border border-slate-800/80">
             <div id="ui-currency-label" class="text-[11px] text-slate-400">下界靈石</div>
-            <div id="ui-money" class="text-sm font-bold text-amber-300 mt-0.5">120</div>
+            <div id="ui-money" class="font-bold text-sm text-amber-300 mt-0.5">300</div>
           </div>
-          <div class="rounded-xl bg-slate-950/70 border border-slate-800 p-2">
+          <div class="p-2 rounded-xl bg-slate-950/60 border border-slate-800/80">
             <div class="text-[11px] text-slate-400">培元靈丹</div>
-            <div id="ui-pills" class="text-sm font-bold text-emerald-300 mt-0.5">2</div>
+            <div id="ui-pills" class="font-bold text-sm text-emerald-300 mt-0.5">3 顆</div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-4 gap-2 mt-2 text-center text-xs">
+          <div class="p-1.5 rounded-lg bg-slate-950/50 border border-slate-800/60">
+            <span class="text-slate-400 block text-[10px]">根骨</span>
+            <span id="ui-stat-root" class="font-semibold text-slate-200">5</span>
+          </div>
+          <div class="p-1.5 rounded-lg bg-slate-950/50 border border-slate-800/60">
+            <span class="text-slate-400 block text-[10px]">悟性</span>
+            <span id="ui-stat-insight" class="font-semibold text-slate-200">5</span>
+          </div>
+          <div class="p-1.5 rounded-lg bg-slate-950/50 border border-slate-800/60">
+            <span class="text-slate-400 block text-[10px]">氣運</span>
+            <span id="ui-stat-luck" class="font-semibold text-slate-200">5</span>
+          </div>
+          <div class="p-1.5 rounded-lg bg-slate-950/50 border border-slate-800/60">
+            <span class="text-slate-400 block text-[10px]">神識</span>
+            <span id="ui-stat-soul" class="font-semibold text-slate-200">5</span>
           </div>
         </div>
       </section>
 
-      <!-- 先天八藝與產出變現 -->
-      <section class="rounded-2xl bg-slate-900/80 border border-slate-800 p-4 shadow-xl">
-        <div class="flex items-center justify-between mb-2.5">
-          <h2 class="font-serif-tc text-sm font-bold text-amber-300">🎨 先天八藝・主修賺錢</h2>
-          <button onclick="practicePrimaryArt()" class="px-2.5 py-1 rounded-lg bg-emerald-600/30 hover:bg-emerald-600/45 border border-emerald-400/40 text-emerald-200 text-xs font-semibold transition">
-            ⚒️ 專心修煉主修
-          </button>
-        </div>
-        <div id="ui-arts-grid" class="grid grid-cols-4 gap-1.5 text-xs mb-2.5"></div>
-        <div id="ui-craft-inv" class="flex flex-wrap gap-1.5 text-xs"></div>
-      </section>
-
-      <!-- 隨身法寶裝備與道法神通 -->
+      <!-- 主修先天八藝與變現 -->
       <section class="rounded-2xl bg-slate-900/80 border border-slate-800 p-4 shadow-xl">
         <div class="flex items-center justify-between mb-2">
-          <h2 class="font-serif-tc text-sm font-bold text-amber-300">🗡️ 隨身神兵法寶（同階不重複換裝）</h2>
-          <button onclick="openArchiveModal('equip')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 text-xs">
-            🏛️ 神兵寶庫
-          </button>
+          <h2 class="font-serif-tc text-sm font-bold text-amber-300">🛠️ 先天八藝・百業仙途</h2>
+          <span id="ui-primary-art-badge" class="text-xs px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/30">主修：煉丹（Lv.1）</span>
         </div>
-        <div id="ui-equip-list" class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs mb-3"></div>
-
-        <div class="flex items-center justify-between mb-2 pt-2 border-t border-slate-800">
-          <h2 class="font-serif-tc text-sm font-bold text-sky-300">📜 道藏神通（研習至 Lv.10 圓滿）</h2>
-          <button onclick="openArchiveModal('skill')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 text-xs">
-            📚 道藏閣
-          </button>
+        <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-950/70 border border-slate-800">
+          <div class="text-xs text-slate-300">
+            產出：<span id="ui-art-product-name" class="text-emerald-300 font-semibold">培元靈丹</span>
+            （庫存 <span id="ui-art-stock" class="text-amber-300 font-bold">0</span>）
+          </div>
+          <div class="flex gap-1.5">
+            <button onclick="practicePrimaryArt()" class="px-2.5 py-1.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-emerald-200 text-xs font-semibold">
+              煉製
+            </button>
+            <button onclick="sellAllCraftItems()" class="px-2.5 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-amber-200 text-xs font-semibold">
+              全數售出
+            </button>
+          </div>
         </div>
-        <div id="ui-skill-list" class="flex flex-col gap-1.5 text-xs"></div>
       </section>
 
-      <!-- 道侶 (1~3位) 與門下弟子 (2~10位) -->
+      <!-- 道侶 (1~3位) 與 門下弟子 (2~10位) 按15大階層換算並反哺 -->
       <section class="rounded-2xl bg-slate-900/80 border border-slate-800 p-4 shadow-xl">
-        <div class="flex items-center justify-between mb-2">
-          <h2 class="font-serif-tc text-sm font-bold text-pink-300">💞 道侶 (1~3位) 與真傳弟子 (2~10位)</h2>
-          <div class="flex items-center gap-1.5">
-            <button onclick="addCompanion()" class="px-2 py-1 rounded-lg bg-pink-600/25 hover:bg-pink-600/40 border border-pink-400/40 text-pink-200 text-[11px]">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+          <h2 class="font-serif-tc text-sm font-bold text-pink-300">💞 仙眷道侶 (1~3位) & 門下弟子 (2~10位)</h2>
+          <div class="flex gap-1.5">
+            <button onclick="marryNewCompanion()" class="px-2 py-1 rounded-lg bg-pink-500/20 hover:bg-pink-500/30 border border-pink-400/40 text-pink-200 text-[11px]">
               + 結緣道侶
             </button>
-            <button onclick="recruitDisciple()" class="px-2 py-1 rounded-lg bg-cyan-600/25 hover:bg-cyan-600/40 border border-cyan-400/40 text-cyan-200 text-[11px]">
-              + 收徒
+            <button onclick="recruitDisciple()" class="px-2 py-1 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/40 text-sky-200 text-[11px]">
+              + 招收弟子
             </button>
           </div>
         </div>
         <p class="text-[11px] text-slate-400 mb-2">
-          每 30 回合全資換靈丹賜予提升境界｜每 40 回合雙修｜每 50 回合關心弟子並更新功法｜每季反哺靈石與修為
+          每季自動反哺靈石與修為；每 30 季全資換丹賜予、每 40 季雙修、每 50 季關心指導。
         </p>
-        <div id="ui-companions-box" class="flex flex-col gap-1.5 text-xs mb-2.5"></div>
-        <div id="ui-disciples-box" class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs"></div>
+
+        <!-- 道侶列表 -->
+        <div class="mb-3">
+          <div class="text-xs font-semibold text-pink-300 mb-1">雙修道侶（<span id="ui-comp-count">1</span>/3 位）</div>
+          <div id="ui-companions-list" class="space-y-1.5"></div>
+        </div>
+
+        <!-- 弟子列表 -->
+        <div>
+          <div class="text-xs font-semibold text-sky-300 mb-1">真傳弟子（<span id="ui-disc-count">2</span>/10 位）</div>
+          <div id="ui-disciples-list" class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 max-h-44 overflow-y-auto pr-1"></div>
+        </div>
       </section>
 
-    </aside>
+      <!-- 本命法寶裝備與修煉功法 -->
+      <section class="rounded-2xl bg-slate-900/80 border border-slate-800 p-4 shadow-xl">
+        <h2 class="font-serif-tc text-sm font-bold text-amber-300 mb-2">⚔️ 隨身法寶裝備 & 護道功法</h2>
+        <div id="ui-equip-grid" class="grid grid-cols-2 gap-1.5 text-xs mb-3"></div>
+        <div id="ui-skill-grid" class="grid grid-cols-1 gap-1.5 text-xs"></div>
+      </section>
+    </div>
 
-    <!-- 右側欄：動態仙途演武畫境 Canvas + 當季六方因果抉擇 + 編年紀事 -->
+    <!-- 右側：SD迷你橫向滾動演武畫境 + 當季因果抉擇五選一 + 編年紀事 -->
     <div class="lg:col-span-7 flex flex-col gap-4">
 
-      <!-- 動態圖像化演武畫境 -->
-      <section class="rounded-2xl bg-slate-900/90 border border-amber-500/30 p-3 shadow-2xl overflow-hidden">
-        <div class="flex items-center justify-between mb-2 px-1">
-          <span class="font-serif-tc text-sm font-bold text-amber-300">🌌 仙途演武畫境（全圖形化即時動態）</span>
-          <span id="ui-canvas-status" class="text-xs text-slate-300">神遊太虛・靈氣氤氳</span>
+      <!-- 動態仙途橫向捲動演武畫境 Canvas -->
+      <section class="rounded-2xl bg-slate-900/90 border border-amber-500/30 overflow-hidden shadow-2xl">
+        <div class="px-4 py-2 bg-slate-950/80 border-b border-slate-800 flex items-center justify-between">
+          <span class="font-serif-tc text-xs sm:text-sm font-bold text-amber-300">
+            🎨 仙途橫向遊歷畫境（SD迷你Q版・50款公仔隨機登場）
+          </span>
+          <span id="ui-canvas-status" class="text-[11px] text-sky-300 truncate max-w-[55%]">
+            ✨ 雲遊歷練中...
+          </span>
         </div>
-        <div id="canvas-wrapper" class="w-full h-64 sm:h-72 rounded-xl overflow-hidden border border-slate-800 relative bg-slate-950">
-          <canvas id="immortal-canvas" class="block w-full h-full"></canvas>
+        <div class="relative w-full h-56 sm:h-64 bg-slate-950">
+          <canvas id="immortal-canvas" class="w-full h-full block"></canvas>
         </div>
       </section>
 
-      <!-- 當季因果抉擇面板 -->
+      <!-- 當季因果抉擇面板（固定五選一） -->
       <section class="rounded-2xl bg-slate-900/80 border border-slate-800 p-4 shadow-xl">
-        <div class="flex items-center justify-between mb-3">
-          <h2 class="font-serif-tc text-base font-bold text-amber-300">🧭 當季因果抉擇（自動啟動・1分鐘120回合推進）</h2>
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <h2 class="font-serif-tc text-base font-bold text-amber-300">🧭 當季因果抉擇（自動不斷五選一・1分鐘120回合）</h2>
           <span id="ui-cycle-hint" class="text-[11px] text-slate-400">距下一次全資賜丹：30 季</span>
         </div>
         <div id="ui-choices-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
       </section>
 
-      <!-- 太初編年紀事卷軸 -->
+      <!-- 太初編年紀事 -->
       <section class="flex-1 rounded-2xl bg-slate-900/80 border border-slate-800 p-4 shadow-xl flex flex-col min-h-[260px]">
-        <div class="flex items-center justify-between mb-2.5">
-          <h2 class="font-serif-tc text-base font-bold text-amber-300">📜 太初因果編年紀事</h2>
-          <span id="ui-nemesis-count" class="text-xs text-rose-300">宿敵名錄：0 人</span>
+        <div class="flex items-center justify-between mb-2">
+          <h2 class="font-serif-tc text-sm font-bold text-amber-300">📖 太初編年紀事</h2>
+          <span class="text-[11px] text-slate-400">每 30 季全資換丹｜40 季雙修｜50 季教徒新法｜120 季換裝</span>
         </div>
-        <div id="ui-chronicle-log" class="flex-1 overflow-y-auto max-h-80 space-y-2 pr-1 text-xs sm:text-sm"></div>
+        <div id="ui-chronicle-log" class="flex-1 space-y-1.5 overflow-y-auto max-h-72 pr-1 text-xs leading-relaxed"></div>
       </section>
 
     </div>
   </main>
 
-  <!-- ==================== 1. 開局命盤設定視窗 (25點先天氣運 / 30種背景隨機開6項) ==================== -->
-  <div id="creation-modal" class="fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-3 overflow-y-auto">
-    <div class="max-w-4xl w-full rounded-3xl bg-slate-900 border border-amber-500/40 p-5 sm:p-7 shadow-2xl my-auto">
-      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-4 mb-4">
+  <!-- 開局命盤設定視窗（起始25點＋四項各自重抽6項） -->
+  <div id="creation-modal" class="fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div class="w-full max-w-4xl rounded-3xl bg-slate-900 border border-amber-500/40 shadow-2xl p-4 sm:p-6 my-auto max-h-[92vh] overflow-y-auto">
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-3">
         <div>
+          <h2 class="font-serif-tc text-xl sm:text-2xl font-bold text-amber-300">🌟 太初命盤・先天造化設定</h2>
+          <p class="text-xs text-slate-400 mt-0.5">起始先天氣運總點數：<span class="text-amber-300 font-bold">25 點</span>｜踏入仙途後將自動啟動 1 分鐘 120 回合五選一歷練</p>
+        </div>
         <div class="flex flex-wrap items-center gap-2">
-          <span id="creation-points-badge" class="px-3 py-1.5 rounded-xl bg-amber-500/20 border border-amber-400/50 text-amber-200 text-xs sm:text-sm font-bold">
-            剩餘氣運：25 / 25 點
-          </span>
-          <button type="button" onclick="rollAllRandomPool()" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-purple-600/50 to-indigo-600/50 hover:from-purple-500/70 hover:to-indigo-500/70 border border-purple-300/60 text-purple-100 text-xs sm:text-sm font-bold shadow-lg transition">
-            🎲 隨機重抽六項選項
+          <div class="px-3 py-1.5 rounded-xl bg-amber-500/20 border border-amber-400/50 text-xs font-bold text-amber-200">
+            剩餘氣運：<span id="pool-points-left" class="text-base text-amber-300">25</span> / 25 點
+          </div>
+          <button onclick="rollAllRandomPool()" class="px-3 py-1.5 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/50 text-sky-200 text-xs font-semibold">
+            🎲 全部重抽 6 項
           </button>
-          <button type="button" onclick="randomizeFullSetup()" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-emerald-600/50 to-teal-600/50 hover:from-emerald-500/70 hover:to-teal-500/70 border border-emerald-300/60 text-emerald-100 text-xs sm:text-sm font-bold shadow-lg transition">
-            ✨ 隨機一鍵配點 (25點)
+          <button onclick="autoRandomBuild()" class="px-3 py-1.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/50 text-emerald-200 text-xs font-semibold">
+            ✨ 隨機一鍵配點
           </button>
         </div>
       </div>
 
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs sm:text-sm">
-        <!-- 道號與主修八藝 -->
-        <div class="space-y-3">
-          <div>
-            <label class="block text-slate-300 font-semibold mb-1">修士道號</label>
-            <input id="input-dao-name" type="text" value="太初道人" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-amber-200 focus:outline-none focus:border-amber-400" />
-          </div>
-
-          <div>
-            <label class="block text-slate-300 font-semibold mb-1">主修先天八藝（自動推演優先賺錢衝修為與圓滿功法）</label>
-            <select id="select-primary-art" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-emerald-200 focus:outline-none focus:border-amber-400">
-              <option value="alchemy">丹道（煉製培元靈丹・單價 95）</option>
-              <option value="smithing">器道（鍛造法寶奇珍・單價 210）</option>
-              <option value="talisman">符道（繪製護身符籙・單價 35）</option>
-              <option value="beast">御獸（馴化靈獸幼崽・單價 280）</option>
-              <option value="divination">天機（推演問卦天機・單價 18）</option>
-              <option value="mechanism">機關（造化傀儡機關・單價 165）</option>
-              <option value="array">陣道（刻畫護山陣盤・單價 130）</option>
-              <option value="geomancy">尋脈（勘探地脈靈晶・單價 55）</option>
-            </select>
-          </div>
-
-          <!-- 出身背景（30種隨機開6項） -->
-          <div>
-            <div class="flex items-center justify-between mb-1">
-              <label class="block text-slate-300 font-semibold">出身背景（30 種命格隨機開 6 項）</label>
-              <button type="button" onclick="rerollSinglePool('bg')" class="px-2.5 py-1 rounded-lg bg-purple-600/35 hover:bg-purple-600/55 border border-purple-400/50 text-purple-200 text-xs font-bold transition">
-                🎲 重抽背景 6 項
-              </button>
-            </div>
-            <div id="pool-backgrounds" class="grid grid-cols-1 gap-1.5"></div>
+      <!-- 道號與主修八藝 -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-4">
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">修士道號</label>
+          <div class="flex gap-2">
+            <input id="input-dao-name" type="text" value="太初道人" class="flex-1 px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-amber-200 focus:outline-none focus:border-amber-400" />
+            <button onclick="randomDaoName()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs text-slate-200">🎲</button>
           </div>
         </div>
-
-        <!-- 至寶、體質、靈根 -->
-        <div class="space-y-3">
-          <div>
-            <div class="flex items-center justify-between mb-1">
-              <label class="block text-slate-300 font-semibold">先天至寶特權（無品階・永不損毀・隨機開 6 項）</label>
-              <button type="button" onclick="rerollSinglePool('treasure')" class="px-2.5 py-1 rounded-lg bg-amber-600/35 hover:bg-amber-600/55 border border-amber-400/50 text-amber-200 text-xs font-bold transition">
-                🎲 重抽至寶 6 項
-              </button>
-            </div>
-            <div id="pool-treasures" class="grid grid-cols-1 gap-1.5"></div>
-          </div>
-
-          <div>
-            <div class="flex items-center justify-between mb-1">
-              <label class="block text-slate-300 font-semibold">先天體質（凡/靈/王/聖/神品・隨機開 6 項）</label>
-              <button type="button" onclick="rerollSinglePool('physique')" class="px-2.5 py-1 rounded-lg bg-rose-600/35 hover:bg-rose-600/55 border border-rose-400/50 text-rose-200 text-xs font-bold transition">
-                🎲 重抽體質 6 項
-              </button>
-            </div>
-            <div id="pool-physiques" class="grid grid-cols-1 gap-1.5"></div>
-          </div>
-
-          <div>
-            <div class="flex items-center justify-between mb-1">
-              <label class="block text-slate-300 font-semibold">先天靈根（隨機開 6 項）</label>
-              <button type="button" onclick="rerollSinglePool('root')" class="px-2.5 py-1 rounded-lg bg-sky-600/35 hover:bg-sky-600/55 border border-sky-400/50 text-sky-200 text-xs font-bold transition">
-                🎲 重抽靈根 6 項
-              </button>
-            </div>
-            <div id="pool-roots" class="grid grid-cols-1 gap-1.5"></div>
-          </div>
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">主修先天八藝（優先賺錢與衝修為）</label>
+          <select id="select-primary-art" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-emerald-300 focus:outline-none focus:border-amber-400">
+            <option value="alchemy">煉丹（培元靈丹・單價 95）</option>
+            <option value="artifact">煉器（太初奇珍・單價 210）</option>
+            <option value="talisman">符籙（鎮邪神符・單價 35）</option>
+            <option value="beast">御獸（靈契異獸・單價 280）</option>
+            <option value="divination">天機（問卦羅盤・單價 18）</option>
+            <option value="mechanism">傀儡（千機機關・單價 165）</option>
+            <option value="formation">陣法（八卦陣盤・單價 130）</option>
+            <option value="vein">風水（尋脈靈珠・單價 55）</option>
+          </select>
         </div>
       </div>
 
-      <div class="mt-5 pt-4 border-t border-slate-800 flex flex-wrap items-center justify-between gap-3">
-        <div class="flex flex-wrap items-center gap-2">
-          <button type="button" onclick="rollAllRandomPool()" class="px-4 py-2 rounded-xl bg-purple-600/35 hover:bg-purple-600/55 border border-purple-400/50 text-purple-200 text-xs sm:text-sm font-bold transition">
-            🎲 換一批隨機六項
-          </button>
-          <button type="button" onclick="randomizeFullSetup()" class="px-4 py-2 rounded-xl bg-emerald-600/35 hover:bg-emerald-600/55 border border-emerald-400/50 text-emerald-200 text-xs sm:text-sm font-bold transition">
-            ✨ 隨機選定命格
-          </button>
+      <!-- 四大先天類別（各自附帶獨立重抽 6 項按鈕） -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+        <!-- 1. 出身背景 -->
+        <div class="p-3 rounded-2xl bg-slate-950/70 border border-slate-800">
+          <div class="flex items-center justify-between mb-2">
+            <span class="font-serif-tc text-sm font-bold text-amber-300">1. 出身背景（隨機 6 項）</span>
+            <button onclick="rerollCategory('bg')" class="px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-amber-200 text-[11px] font-semibold">
+              🎲 重抽 6 項
+            </button>
+          </div>
+          <div id="pool-bg-list" class="space-y-1.5"></div>
         </div>
-        <button type="button" onclick="startNewGame()" class="px-6 py-2.5 rounded-2xl bg-gradient-to-r from-amber-500 via-yellow-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-black text-sm shadow-xl transition">
-          🌟 踏入太初仙途
+
+        <!-- 2. 先天至寶特權 -->
+        <div class="p-3 rounded-2xl bg-slate-950/70 border border-slate-800">
+          <div class="flex items-center justify-between mb-2">
+            <span class="font-serif-tc text-sm font-bold text-purple-300">2. 先天至寶特權（隨機 6 項）</span>
+            <button onclick="rerollCategory('treasure')" class="px-2.5 py-1 rounded-lg bg-purple-500/20 hover:bg-purple-500/30 border border-purple-400/40 text-purple-200 text-[11px] font-semibold">
+              🎲 重抽 6 項
+            </button>
+          </div>
+          <div id="pool-treasure-list" class="space-y-1.5"></div>
+        </div>
+
+        <!-- 3. 先天體質 -->
+        <div class="p-3 rounded-2xl bg-slate-950/70 border border-slate-800">
+          <div class="flex items-center justify-between mb-2">
+            <span class="font-serif-tc text-sm font-bold text-emerald-300">3. 先天體質（隨機 6 項）</span>
+            <button onclick="rerollCategory('physique')" class="px-2.5 py-1 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-emerald-200 text-[11px] font-semibold">
+              🎲 重抽 6 項
+            </button>
+          </div>
+          <div id="pool-physique-list" class="space-y-1.5"></div>
+        </div>
+
+        <!-- 4. 先天靈根 -->
+        <div class="p-3 rounded-2xl bg-slate-950/70 border border-slate-800">
+          <div class="flex items-center justify-between mb-2">
+            <span class="font-serif-tc text-sm font-bold text-sky-300">4. 先天靈根（隨機 6 項）</span>
+            <button onclick="rerollCategory('root')" class="px-2.5 py-1 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/40 text-sky-200 text-[11px] font-semibold">
+              🎲 重抽 6 項
+            </button>
+          </div>
+          <div id="pool-root-list" class="space-y-1.5"></div>
+        </div>
+      </div>
+
+      <div class="mt-5 flex justify-end gap-3">
+        <button onclick="startNewGame()" class="w-full sm:w-auto px-6 py-3 rounded-2xl bg-gradient-to-r from-amber-500 via-amber-400 to-yellow-500 hover:brightness-110 text-slate-950 font-serif-tc font-black text-base shadow-lg shadow-amber-500/25 transition">
+          🌟 踏入太初仙途（自動開始五選一）
         </button>
       </div>
     </div>
   </div>
 
-  <!-- ==================== 2. 合道境・太初大道總結畫面 (含一生宿敵名錄) ==================== -->
-  <div id="dao-summary-modal" class="hidden fixed inset-0 z-50 bg-slate-950/95 backdrop-blur-lg flex items-center justify-center p-3 overflow-y-auto">
-    <div class="max-w-4xl w-full rounded-3xl bg-gradient-to-b from-slate-900 via-slate-900 to-amber-950/30 border-2 border-amber-400/60 p-5 sm:p-7 shadow-2xl my-auto">
-      <div class="text-center border-b border-amber-500/30 pb-4 mb-4">
-        <span class="inline-block px-3 py-1 rounded-full bg-amber-500/20 border border-amber-400/50 text-amber-300 text-xs font-bold mb-2">
-          ✨ 萬法歸一・登頂合道 ✨
-        </span>
-        <h2 id="summary-title" class="font-serif-tc text-2xl sm:text-3xl font-black text-amber-200">
-          太初大道・合道總結天書
-        </h2>
-        <p id="summary-subtitle" class="text-xs sm:text-sm text-slate-300 mt-1"></p>
+  <!-- 合道境・太初大道總結與一生宿敵名錄視窗 -->
+  <div id="dao-summary-modal" class="hidden fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
+    <div class="w-full max-w-3xl rounded-3xl bg-slate-900 border border-amber-400/50 shadow-2xl p-6 my-auto max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <h2 class="font-serif-tc text-2xl font-bold text-amber-300">📜 太初大道總結天書・一生宿敵名錄</h2>
+        <button onclick="closeDaoSummaryModal()" class="px-3 py-1 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs text-slate-300">關閉</button>
       </div>
-
-      <div id="summary-content" class="space-y-4 text-xs sm:text-sm max-h-[62vh] overflow-y-auto pr-1"></div>
-
-      <div class="mt-5 pt-4 border-t border-amber-500/30 flex flex-wrap items-center justify-center gap-3">
-        <button onclick="reincarnateNextLife()" class="px-5 py-2.5 rounded-2xl bg-gradient-to-r from-purple-500 to-indigo-500 hover:from-purple-400 hover:to-indigo-400 text-white font-bold text-xs sm:text-sm shadow-lg">
-          ♻️ 轉世下一輪遊戲（悟性+6・戰力+35・主修+3）
+      <div id="dao-summary-content" class="mt-4 space-y-4 text-sm"></div>
+      <div class="mt-6 flex flex-wrap justify-end gap-3">
+        <button onclick="closeDaoSummaryModal()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200">
+          留在此世觀摩
         </button>
-        <button onclick="closeModal('dao-summary-modal')" class="px-5 py-2.5 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-amber-200 font-bold text-xs sm:text-sm">
-          📜 留於當前世繼續雲遊合道
+        <button onclick="closeDaoSummaryModal(); openCreationModal();" class="px-5 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950 text-xs font-bold">
+          🔄 轉世下一輪仙途
         </button>
       </div>
-    </div>
-  </div>
-
-  <!-- ==================== 3. 神兵寶庫與道藏閣視窗 ==================== -->
-  <div id="archive-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-3">
-    <div class="max-w-2xl w-full rounded-3xl bg-slate-900 border border-slate-700 p-5 shadow-2xl">
-      <div class="flex items-center justify-between border-b border-slate-800 pb-3 mb-3">
-        <h3 id="archive-modal-title" class="font-serif-tc text-lg font-bold text-amber-300">🏛️ 神兵寶庫</h3>
-        <button onclick="closeModal('archive-modal')" class="px-3 py-1 rounded-xl bg-slate-800 text-slate-300 text-xs">關閉</button>
-      </div>
-      <div id="archive-modal-body" class="max-h-96 overflow-y-auto space-y-2 text-xs"></div>
-    </div>
-  </div>
-
-  <!-- ==================== 4. 天道存檔視窗 ==================== -->
-  <div id="save-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-3">
-    <div class="max-w-lg w-full rounded-3xl bg-slate-900 border border-slate-700 p-5 shadow-2xl">
-      <div class="flex items-center justify-between border-b border-slate-800 pb-3 mb-3">
-        <h3 class="font-serif-tc text-lg font-bold text-amber-300">💾 天道因果存檔</h3>
-        <button onclick="closeModal('save-modal')" class="px-3 py-1 rounded-xl bg-slate-800 text-slate-300 text-xs">關閉</button>
-      </div>
-      <div id="save-slots-body" class="space-y-2.5 text-xs"></div>
     </div>
   </div>
 
   <script>
-    // ==================== 核心世界觀常數 ====================
+    // ==================== 1. 核心常量與 15 大修為階層 ====================
     const STAGES = [
       '練氣', '築基', '金丹', '元嬰', '化神',
       '鍊虛', '合體', '大乘', '人仙', '地仙',
@@ -370,450 +375,56 @@
     ];
 
     const REALMS = [
-      { name: '下界・凡塵修真界', currency: '下界靈石', minStageToLeave: 4 }, // 化神才能離開下界
-      { name: '靈界・九霄上界', currency: '靈界仙石', minStageToLeave: 7 },   // 大乘可飛昇真仙界
+      { name: '下界・凡塵修真界', currency: '下界靈石', minStageToLeave: 4 }, // 化神可離下界
+      { name: '靈界・九霄上界',   currency: '靈界仙石', minStageToLeave: 8 }, // 人仙可飛真仙界
       { name: '真仙界・太初神域', currency: '真仙界神石', minStageToLeave: 99 }
     ];
 
-    const SEASONS = ['春', '夏', '秋', '冬'];
-
     const EIGHT_ARTS_META = {
-      alchemy:    { name: '丹道', productKey: 'pill',      productName: '培元靈丹', basePrice: 95 },
-      smithing:   { name: '器道', productKey: 'artifact',  productName: '法寶奇珍', basePrice: 210 },
-      talisman:   { name: '符道', productKey: 'talisman',  productName: '護身符籙', basePrice: 35 },
-      beast:      { name: '御獸', productKey: 'beast',     productName: '靈獸幼崽', basePrice: 280 },
-      divination: { name: '天機', productKey: 'oracle',    productName: '問卦天機', basePrice: 18 },
-      mechanism:  { name: '機關', productKey: 'puppet',    productName: '傀儡機關', basePrice: 165 },
-      array:      { name: '陣道', productKey: 'arrayDisk', productName: '護山陣盤', basePrice: 130 },
-      geomancy:   { name: '尋脈', productKey: 'veinCore',  productName: '地脈靈晶', basePrice: 55 }
+      alchemy:    { name: '煉丹', productKey: 'pill',      productName: '培元靈丹', basePrice: 95 },
+      artifact:   { name: '煉器', productKey: 'treasure',  productName: '太初奇珍', basePrice: 210 },
+      talisman:   { name: '符籙', productKey: 'talisman',  productName: '鎮邪神符', basePrice: 35 },
+      beast:      { name: '御獸', productKey: 'beast',     productName: '靈契異獸', basePrice: 280 },
+      divination: { name: '天機', productKey: 'oracle',    productName: '問卦羅盤', basePrice: 18 },
+      mechanism:  { name: '傀儡', productKey: 'puppet',    productName: '千機機關', basePrice: 165 },
+      formation:  { name: '陣法', productKey: 'array',     productName: '八卦陣盤', basePrice: 130 },
+      vein:       { name: '風水', productKey: 'veinOrb',   productName: '尋脈靈珠', basePrice: 55 }
     };
 
     const EQUIP_SLOTS = {
-      weapon:    '隨身神兵',
-      armor:     '護身法衣',
-      treasure1: '本命法寶(一)',
-      treasure2: '本命法寶(二)',
-      mount:     '靈獸騎乘'
+      weapon: '本命神兵',
+      armor: '護體仙衣',
+      relic1: '本命法寶（一）',
+      relic2: '本命法寶（二）',
+      mount: '靈獸坐騎'
+    };
+
+    const EQUIP_NAMES_BY_SLOT = {
+      weapon: ['青鋒劍', '玄鐵重劍', '紫霄雷劍', '太阿神劍', '誅仙劍胚', '混沌開天斧'],
+      armor:  ['粗布道袍', '流雲法衣', '玄武重鎧', '九霄霓裳', '星辰仙甲', '鴻蒙紫氣衣'],
+      relic1: ['八卦銅鏡', '乾坤葫蘆', '番天印', '混元金斗', '山河社稷圖', '造化玉碟'],
+      relic2: ['鎮魂鈴', '聚靈珠', '陰陽玉佩', '七寶妙樹', '東皇鐘影', '太初因果輪'],
+      mount:  ['青牛', '踏雪白鹿', '赤焰狻猊', '金翅大鵬', '九幽冥鳳', '太古應龍']
     };
 
     const SKILL_SLOTS = {
-      main:    '主修心法',
-      sub:     '副修秘典',
-      escape:  '遁法身法',
-      attack:  '攻伐神通',
-      body:    '鍊體護身'
-    };
-
-    // 30 種出身背景池
-    const ALL_BACKGROUNDS = [
-      { id: 'bg1',  name: '草根孤兒', cost: 0, desc: '身世清白，心性堅韌（悟性+1）', power: 0, comp: 1, money: 100 },
-      { id: 'bg2',  name: '破廟小乞兒', cost: 0, desc: '慣看世態炎涼（靈石+80）', power: 2, comp: 0, money: 80 },
-      { id: 'bg3',  name: '深山樵夫之子', cost: 1, desc: '筋骨強健，體修好苗子（戰力+6）', power: 6, comp: 0, money: 110 },
-      { id: 'bg4',  name: '東海漁家少年', cost: 1, desc: '水性極佳，靈覺敏銳（悟性+2）', power: 3, comp: 2, money: 120 },
-      { id: 'bg5',  name: '北境獵戶傳人', cost: 1, desc: '弓馬嫻熟，殺伐果斷（戰力+8）', power: 8, comp: 0, money: 100 },
-      { id: 'bg6',  name: '鐵匠鋪打鐵學徒', cost: 2, desc: '深諳百煉之道（器道+2、戰力+5）', power: 5, comp: 1, money: 140, art: 'smithing', artLv: 2 },
-      { id: 'bg7',  name: '書院掃地書僮', cost: 2, desc: '偷學聖賢典籍（悟性+4）', power: 0, comp: 4, money: 120 },
-      { id: 'bg8',  name: '藥鋪採藥童子', cost: 2, desc: '識遍百草藥性（丹道+2、靈丹+2）', power: 2, comp: 2, money: 130, art: 'alchemy', artLv: 2, pills: 2 },
-      { id: 'bg9',  name: '江湖算命傳人', cost: 2, desc: '略通周易八卦（天機+2、悟性+3）', power: 1, comp: 3, money: 150, art: 'divination', artLv: 2 },
-      { id: 'bg10', name: '魯班門機關木匠', cost: 2, desc: '巧奪天工（機關+2）', power: 4, comp: 2, money: 160, art: 'mechanism', artLv: 2 },
-      { id: 'bg11', name: '龍門鏢局少鏢頭', cost: 3, desc: '走南闖北，家資頗豐（靈石+320、戰力+10）', power: 10, comp: 1, money: 320 },
-      { id: 'bg12', name: '坊市商賈富家子', cost: 3, desc: '揮金如土（靈石+500）', power: 2, comp: 2, money: 500 },
-      { id: 'bg13', name: '青雲宗外門雜役', cost: 3, desc: '早一步接觸仙法（悟性+3、法力+30）', power: 6, comp: 3, money: 180 },
-      { id: 'bg14', name: '茅山畫符道童', cost: 3, desc: '自幼練就硃砂筆法（符道+3）', power: 5, comp: 3, money: 200, art: 'talisman', artLv: 3 },
-      { id: 'bg15', name: '萬獸谷旁支子弟', cost: 3, desc: '通曉獸語（御獸+3）', power: 8, comp: 2, money: 220, art: 'beast', artLv: 3 },
-      { id: 'bg16', name: '尋龍點穴世家', cost: 3, desc: '擅觀山川龍脈（尋脈+3、靈石+260）', power: 5, comp: 3, money: 260, art: 'geomancy', artLv: 3 },
-      { id: 'bg17', name: '天陣宗記名弟子', cost: 4, desc: '精通奇門遁甲（陣道+3、悟性+4）', power: 6, comp: 4, money: 240, art: 'array', artLv: 3 },
-      { id: 'bg18', name: '鑄劍山莊少主', cost: 4, desc: '劍道天賦卓絕（器道+3、戰力+16）', power: 16, comp: 3, money: 350, art: 'smithing', artLv: 3 },
-      { id: 'bg19', name: '天機書院內門才子', cost: 4, desc: '過目不忘（悟性+7）', power: 5, comp: 7, money: 280 },
-      { id: 'bg20', name: '藥王谷真傳童子', cost: 4, desc: '丹火純青（丹道+3、靈丹+4）', power: 6, comp: 4, money: 300, art: 'alchemy', artLv: 3, pills: 4 },
-      { id: 'bg21', name: '蜀山藏劍閣劍侍', cost: 5, desc: '養劍十載，鋒芒畢露（戰力+22、悟性+4）', power: 22, comp: 4, money: 300 },
-      { id: 'bg22', name: '大雷音寺金剛武僧', cost: 5, desc: '金剛不壞神功底子（戰力+25）', power: 25, comp: 3, money: 220 },
-      { id: 'bg23', name: '散修大能坐化遺孤', cost: 5, desc: '繼承師尊遺產（靈石+650、悟性+5）', power: 12, comp: 5, money: 650 },
-      { id: 'bg24', name: '沒落上古修真世家', cost: 5, desc: '底蘊猶存（靈石+550、戰力+15、悟性+5）', power: 15, comp: 5, money: 550 },
-      { id: 'bg25', name: '千機閣少閣主', cost: 6, desc: '機關術登堂入室（機關+4、靈石+700）', power: 16, comp: 5, money: 700, art: 'mechanism', artLv: 4 },
-      { id: 'bg26', name: '大炎皇朝鎮國皇子', cost: 6, desc: '龍氣護體，富可敵國（靈石+900、戰力+18）', power: 18, comp: 5, money: 900 },
-      { id: 'bg27', name: '欽天監少監傳人', cost: 6, desc: '夜觀星象，洞悉因果（天機+4、悟性+8）', power: 12, comp: 8, money: 480, art: 'divination', artLv: 4 },
-      { id: 'bg28', name: '隱世聖地真傳神子', cost: 7, desc: '萬眾矚目（戰力+28、悟性+8、靈石+800）', power: 28, comp: 8, money: 800 },
-      { id: 'bg29', name: '大能兵解轉世重修', cost: 8, desc: '前世道果殘韻（悟性+12、戰力+24）', power: 24, comp: 12, money: 500 },
-      { id: 'bg30', name: '太古神族純血遺脈', cost: 8, desc: '血脈覺醒，傲視同代（戰力+36、悟性+7、靈石+750）', power: 36, comp: 7, money: 750 }
-    ];
-
-    // 先天至寶特權池
-    const ALL_TREASURES = [
-      { id: 'none', name: '不攜帶先天至寶', cost: 0, desc: '憑自身道心白手起家（0%）', powerPct: 0, manaPct: 0, moneyPct: 0 },
-      { id: 'taichu_pearl', name: '太初造化珠', cost: 5, desc: '吐納修為 +25%、戰力 +15%', powerPct: 15, manaPct: 25, moneyPct: 0 },
-      { id: 'karma_mirror', name: '乾坤因果鏡', cost: 5, desc: '奇遇與八藝收益 +25%、悟性 +5', powerPct: 10, manaPct: 10, moneyPct: 25, comp: 5 },
-      { id: 'chaos_cauldron', name: '混沌萬靈鼎', cost: 6, desc: '丹道與靈丹藥效 +30%、戰力 +15%', powerPct: 15, manaPct: 20, moneyPct: 15 },
-      { id: 'xuanyuan_sword', name: '軒轅人皇劍魄', cost: 7, desc: '攻伐戰力 +35%、庇護道侶弟子修行 +15%', powerPct: 35, manaPct: 10, moneyPct: 0 },
-      { id: 'hongmeng_tower', name: '鴻蒙玄黃玲瓏塔', cost: 7, desc: '萬法不侵，戰力 +30%、修為 +20%', powerPct: 30, manaPct: 20, moneyPct: 10 },
-      { id: 'good_fortune_jade', name: '造化玉碟殘片', cost: 8, desc: '悟道速度 +35%、修為 +25%、戰力 +20%', powerPct: 20, manaPct: 25, moneyPct: 15, comp: 8 },
-      { id: 'time_wheel', name: '歲月輪迴盤', cost: 6, desc: '壽元 +80 年、修為 +20%', powerPct: 10, manaPct: 20, moneyPct: 10, lifespan: 80 },
-      { id: 'god_money', name: '落寶金錢', cost: 5, desc: '靈石與八藝變現 +40%', powerPct: 5, manaPct: 5, moneyPct: 40 },
-      { id: 'hetu_luoshu', name: '河圖洛書', cost: 6, desc: '洞府聚靈 +25%、悟性 +6', powerPct: 12, manaPct: 25, moneyPct: 15, comp: 6 }
-    ];
-
-    // 先天體質池
-    const ALL_PHYSIQUES = [
-      { id: 'p_mortal', name: '【凡品】凡胎道體', cost: 0, tier: '凡品', desc: '平凡之軀，貴在恆心', power: 0, manaPct: 0 },
-      { id: 'p_spirit', name: '【靈品】青木長生體', cost: 2, tier: '靈品', desc: '壽元 +40 年、吐納 +10%', power: 5, manaPct: 10, lifespan: 40 },
-      { id: 'p_king',   name: '【王品】太陰玄水體', cost: 4, tier: '王品', desc: '法力精純，修為 +18%、戰力 +12', power: 12, manaPct: 18 },
-      { id: 'p_saint',  name: '【聖品】荒古聖體', cost: 6, tier: '聖品', desc: '肉身成聖，純體修玄仙極品（戰力 +35）', power: 35, manaPct: 15, isBodyType: true },
-      { id: 'p_god1',   name: '【神品】混沌道胎', cost: 8, tier: '神品', desc: '萬道親和（戰力 +40、修為 +30%、悟性 +6）', power: 40, manaPct: 30, comp: 6 },
-      { id: 'p_god2',   name: '【神品】諸天萬界體', cost: 8, tier: '神品', desc: '跨界飛昇裝備永不損毀（戰力 +38、修為 +25%）', power: 38, manaPct: 25, unbreakableAscend: true },
-      { id: 'p_sword',  name: '【聖品】先天劍靈體', cost: 5, tier: '聖品', desc: '天生劍心通明（戰力 +28、悟性 +4）', power: 28, manaPct: 12, comp: 4 }
-    ];
-
-    // 先天靈根池
-    const ALL_ROOTS = [
-      { id: 'r_five',   name: '五行雜靈根', cost: 0, desc: '五屬性俱全，修煉平穩', manaPct: 0, comp: 0 },
-      { id: 'r_three',  name: '三靈根・真靈根', cost: 2, desc: '資質尚可（修為 +10%）', manaPct: 10, comp: 1 },
-      { id: 'r_two',    name: '雙靈根・地靈根', cost: 3, desc: '宗門內門天驕（修為 +18%、悟性 +2）', manaPct: 18, comp: 2 },
-      { id: 'r_sky',    name: '單屬性・天靈根', cost: 5, desc: '百年難遇（修為 +28%、悟性 +4）', manaPct: 28, comp: 4 },
-      { id: 'r_thunder',name: '變異・紫霄神雷靈根', cost: 6, desc: '攻伐無雙（修為 +25%、戰力 +22）', manaPct: 25, comp: 3, power: 22 },
-      { id: 'r_chaos',  name: '太初・混沌五彩靈根', cost: 8, desc: '大道本源（修為 +40%、悟性 +6）', manaPct: 40, comp: 6 }
-    ];
-
-    // ==================== 遊戲全域狀態 ====================
-    let creationSelection = {
-      bg: ALL_BACKGROUNDS[0],
-      treasure: ALL_TREASURES[0],
-      physique: ALL_PHYSIQUES[0],
-      root: ALL_ROOTS[0]
-    };
-
-    let currentPools = {
-      bgs: [], treasures: [], physiques: [], roots: []
-    };
-
-    let state = null;
-    let autoPlayTimer = null;
-
-    // ==================== 隨機抽池與命盤點數計算 (25點) ====================
-    function getUsedPoints() {
-      return (creationSelection.bg?.cost || 0)
-        + (creationSelection.treasure?.cost || 0)
-        + (creationSelection.physique?.cost || 0)
-        + (creationSelection.root?.cost || 0);
-    }
-
-    function pickRandomN(arr, n) {
-      const copy = [...arr];
-      for (let i = copy.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [copy[i], copy[j]] = [copy[j], copy[i]];
-      }
-      return copy.slice(0, n);
-    }
-
-    function rollAllRandomPool() {
-      currentPools.bgs = pickRandomN(ALL_BACKGROUNDS, 6);
-      currentPools.treasures = pickRandomN(ALL_TREASURES, 6);
-      currentPools.physiques = pickRandomN(ALL_PHYSIQUES, 6);
-      currentPools.roots = pickRandomN(ALL_ROOTS, 6);
-
-      // 預設選取各組費用最低的項目，確保總花費 <= 25
-      creationSelection.bg = [...currentPools.bgs].sort((a, b) => a.cost - b.cost)[0];
-      creationSelection.treasure = [...currentPools.treasures].sort((a, b) => a.cost - b.cost)[0];
-      creationSelection.physique = [...currentPools.physiques].sort((a, b) => a.cost - b.cost)[0];
-      creationSelection.root = [...currentPools.roots].sort((a, b) => a.cost - b.cost)[0];
-
-      renderCreationPools();
-    }
-
-    function rerollSinglePool(key) {
-      const config = {
-        bg:       { poolKey: 'bgs',       source: ALL_BACKGROUNDS, label: '出身背景' },
-        treasure: { poolKey: 'treasures', source: ALL_TREASURES,   label: '先天至寶' },
-        physique: { poolKey: 'physiques', source: ALL_PHYSIQUES,   label: '先天體質' },
-        root:     { poolKey: 'roots',     source: ALL_ROOTS,       label: '先天靈根' }
-      };
-      const target = config[key];
-      if (!target) return;
-
-      const newSix = pickRandomN(target.source, 6);
-      currentPools[target.poolKey] = newSix;
-
-      // 優先挑選不超過剩餘 25 點預算的項目，若無則選該組花費最低者
-      const otherCost = getUsedPoints() - (creationSelection[key]?.cost || 0);
-      const affordable = newSix.filter(item => otherCost + item.cost <= 25);
-      creationSelection[key] = affordable.length > 0
-        ? affordable[0]
-        : [...newSix].sort((a, b) => a.cost - b.cost)[0];
-
-      renderCreationPools();
-      showToast(`已單獨重抽【${target.label}】的 6 個隨機選項！`, 'info');
-    }
-
-    function renderCreationPools() {
-      const used = getUsedPoints();
-      const rem = 25 - used;
-      const badge = document.getElementById('creation-points-badge');
-      if (badge) {
-        badge.textContent = `剩餘氣運：${rem} / 25 點`;
-        badge.className = rem < 0
-          ? 'px-3 py-1.5 rounded-xl bg-rose-500/20 border border-rose-400/50 text-rose-200 text-xs sm:text-sm font-bold'
-          : 'px-3 py-1.5 rounded-xl bg-amber-500/20 border border-amber-400/50 text-amber-200 text-xs sm:text-sm font-bold';
-      }
-
-      const renderGroup = (containerId, list, key) => {
-        const el = document.getElementById(containerId);
-        if (!el) return;
-        el.innerHTML = list.map((item, idx) => {
-          const selected = creationSelection[key]?.id === item.id;
-          return `
-            <button type="button" onclick="selectCreationOption('${key}', ${idx})"
-              class="text-left px-3 py-2 rounded-xl border transition flex items-center justify-between gap-2 ${
-                selected
-                  ? 'bg-amber-500/20 border-amber-400 text-amber-200 shadow'
-                  : 'bg-slate-950/70 border-slate-800 hover:border-slate-600 text-slate-300'
-              }">
-              <div>
-                <div class="font-bold text-xs">${item.name}</div>
-                <div class="text-[11px] text-slate-400">${item.desc}</div>
-              </div>
-              <span class="shrink-0 px-2 py-0.5 rounded-lg text-[11px] font-bold ${item.cost === 0 ? 'bg-slate-800 text-slate-300' : 'bg-amber-500/20 text-amber-300'}">
-                ${item.cost} 點
-              </span>
-            </button>
-          `;
-        }).join('');
-      };
-
-      renderGroup('pool-backgrounds', currentPools.bgs, 'bg');
-      renderGroup('pool-treasures', currentPools.treasures, 'treasure');
-      renderGroup('pool-physiques', currentPools.physiques, 'physique');
-      renderGroup('pool-roots', currentPools.roots, 'root');
-    }
-
-    function randomizeFullSetup() {
-      rollAllRandomPool();
-      const daoNames = ['太初道人', '青蓮劍仙', '紫霄真人', '玄黃道君', '九幽冥帝', '逍遙散仙', '混沌道尊', '凌霄神子'];
-      const nameInput = document.getElementById('input-dao-name');
-      if (nameInput) nameInput.value = daoNames[Math.floor(Math.random() * daoNames.length)];
-
-      const artKeys = Object.keys(EIGHT_ARTS_META);
-      const artSel = document.getElementById('select-primary-art');
-      if (artSel) artSel.value = artKeys[Math.floor(Math.random() * artKeys.length)];
-
-      // 在 25 點預算內隨機挑選各項組合
-      for (let attempt = 0; attempt < 40; attempt++) {
-        const bg = currentPools.bgs[Math.floor(Math.random() * currentPools.bgs.length)];
-        const tr = currentPools.treasures[Math.floor(Math.random() * currentPools.treasures.length)];
-        const ph = currentPools.physiques[Math.floor(Math.random() * currentPools.physiques.length)];
-        const rt = currentPools.roots[Math.floor(Math.random() * currentPools.roots.length)];
-        const total = (bg?.cost || 0) + (tr?.cost || 0) + (ph?.cost || 0) + (rt?.cost || 0);
-        if (total <= 25) {
-          creationSelection = { bg, treasure: tr, physique: ph, root: rt };
-          break;
-        }
-      }
-      renderCreationPools();
-      showToast('已為你隨機推演並分配一組 25 點以內的先天命盤！', 'info');
-    }
-
-    function selectCreationOption(key, idx) {
-      const poolMap = { bg: currentPools.bgs, treasure: currentPools.treasures, physique: currentPools.physiques, root: currentPools.roots };
-      const candidate = poolMap[key][idx];
-      if (!candidate) return;
-      const prev = creationSelection[key];
-      creationSelection[key] = candidate;
-      if (getUsedPoints() > 25) {
-        creationSelection[key] = prev;
-        showToast('先天氣運總點數不可超過 25 點！', 'warn');
-        return;
-      }
-      renderCreationPools();
-    }
-
-    function openCreationModal(keepPools = false) {
-      toggleAutoPlay(true);
-      if (!keepPools || currentPools.bgs.length === 0) {
-        rollAllRandomPool();
-      } else {
-        renderCreationPools();
-      }
-      document.getElementById('creation-modal').classList.remove('hidden');
-    }
-
-    function closeModal(id) {
-      document.getElementById(id)?.classList.add('hidden');
-    }
-
-    // ==================== 境界與等級換算工具 (15 大階層 x 10 層) ====================
-    function format15StageLevel(totalLevel) {
-      const clamped = Math.max(1, Math.min(150, Math.floor(totalLevel || 1)));
-      const stageIdx = Math.min(14, Math.floor((clamped - 1) / 10));
-      const subLayer = ((clamped - 1) % 10) + 1;
-      return `${STAGES[stageIdx]} 第 ${subLayer} 層`;
-    }
-
-    function isXuanXianPath() {
-      if (!state) return false;
-      const bodyLv = state.equippedSkills?.body?.level || 0;
-      return (state.physique?.isBodyType || bodyLv >= 5) && state.stageIdx >= 8 && state.stageIdx <= 13;
-    }
-
-    function getDisplayStageName() {
-      if (!state) return '練氣 第 1 層';
-      if (state.stageIdx === 13 && isXuanXianPath()) {
-        return `大羅 第 ${state.subLayer} 層（玄仙肉身成道）`;
-      }
-      if (isXuanXianPath()) {
-        const sub = state.subLayer >= 10 ? '圓滿' : `${state.subLayer}重`;
-        return `玄仙 ${sub}（直指大羅）`;
-      }
-      return `${STAGES[state.stageIdx]} 第 ${state.subLayer} 層`;
-    }
-
-    function getMaxMana() {
-      if (!state) return 100;
-      const stageBase = 100 * Math.pow(3.2, state.stageIdx);
-      const layerMult = 1 + (state.subLayer - 1) * 0.25;
-      return Math.floor(stageBase * layerMult);
-    }
-
-    // ==================== 開局初始化 ====================
-    function startNewGame(inheritBonus = null) {
-      if (getUsedPoints() > 25) {
-        showToast('先天氣運總點數超過 25 點，請重新分配！', 'warn');
-        return;
-      }
-      const daoName = (document.getElementById('input-dao-name')?.value || '').trim() || '太初道人';
-      const primaryArt = document.getElementById('select-primary-art')?.value || 'alchemy';
-
-      const bg = creationSelection.bg;
-      const tr = creationSelection.treasure;
-      const ph = creationSelection.physique;
-      const rt = creationSelection.root;
-
-      const baseArts = {
-        alchemy: 1, smithing: 1, talisman: 1, beast: 1,
-        divination: 1, mechanism: 1, array: 1, geomancy: 1
-      };
-      baseArts[primaryArt] += 2;
-      if (bg.art) baseArts[bg.art] += (bg.artLv || 1);
-
-      const reincarnation = inheritBonus ? (inheritBonus.reincarnation + 1) : 1;
-      if (inheritBonus && inheritBonus.primaryArt) {
-        baseArts[inheritBonus.primaryArt] = (baseArts[inheritBonus.primaryArt] || 1) + 3;
-      }
-
-      const initPower = 15 + (bg.power || 0) + (ph.power || 0) + (rt.power || 0) + (inheritBonus ? 35 : 0);
-      const initComp = 10 + (bg.comp || 0) + (tr.comp || 0) + (ph.comp || 0) + (rt.comp || 0) + (inheritBonus ? 6 : 0);
-      const initMoney = (bg.money || 120);
-      const initPills = 2 + (bg.pills || 0);
-      const initMaxAge = 100 + (tr.lifespan || 0) + (ph.lifespan || 0);
-
-      state = {
-        daoName,
-        reincarnation,
-        realmIdx: 0,
-        stageIdx: 0,
-        subLayer: 1,
-        mana: 0,
-        turn: 1,
-        age: 16,
-        maxAge: initMaxAge,
-        power: initPower,
-        comprehension: initComp,
-        money: initMoney,
-        pills: initPills,
-        primaryArt,
-        arts: baseArts,
-        craftInv: {
-          pill: initPills, artifact: 0, talisman: 0, beast: 0,
-          oracle: 0, puppet: 0, arrayDisk: 0, veinCore: 0
-        },
-        bg,
-        treasure: tr,
-        physique: ph,
-        root: rt,
-        equipped: {
-          weapon:    { name: '青鋼鐵劍', stageIdx: 0, power: 5, refine: 1 },
-          armor:     { name: '粗布道袍', stageIdx: 0, power: 4, refine: 1 },
-          treasure1: null,
-          treasure2: null,
-          mount:     null
-        },
-        equipArchive: [
-          { name: '青鋼鐵劍', slot: 'weapon', stageIdx: 0, power: 5, refine: 1 },
-          { name: '粗布道袍', slot: 'armor', stageIdx: 0, power: 4, refine: 1 }
-        ],
-        equippedSkills: {
-          main:   { name: '太初引氣訣', level: 1, power: 6 },
-          sub:    null,
-          escape: null,
-          attack: { name: '基礎御劍術', level: 1, power: 8 },
-          body:   null
-        },
-        skillArchive: [
-          { name: '太初引氣訣', slot: 'main', level: 1, power: 6 },
-          { name: '基礎御劍術', slot: 'attack', level: 1, power: 8 }
-        ],
-        // 道侶 1~3 位，弟子 2~10 位
-        companions: [
-          { name: '蘇清雪', title: '青梅道侶', totalLevel: 2, affinity: 80 }
-        ],
-        disciples: [
-          { name: '林小凡', totalLevel: 1 },
-          { name: '葉靈兒', totalLevel: 1 }
-        ],
-        nemeses: [],
-        logs: [],
-        currentChoices: [],
-        daoReachedNotified: false
-      };
-
-      closeModal('creation-modal');
-      closeModal('dao-summary-modal');
-      document.getElementById('btn-view-summary').classList.add('hidden');
-
-      addLog(`🌟 【第 ${state.reincarnation} 世降臨】${state.daoName}於${REALMS[0].name}踏入仙途！背景「${bg.name}」、體質「${ph.name}」、靈根「${rt.name}」。`);
-      generateSeasonChoices();
-      saveAutoSlot();
-      renderAll();
-      triggerCanvasFx('cultivate', '踏入仙途');
-      // 踏入仙途後自動啟動當季因果抉擇流水推演（1分鐘120回合）
-      window.toggleAutoPlay(false, true);
-    }
-
-    function reincarnateNextLife() {
-      if (!state) return;
-      const inherit = {
-        reincarnation: state.reincarnation,
-        primaryArt: state.primaryArt
-      };
-      closeModal('dao-summary-modal');
-      rollAllRandomPool();
-      // 覆寫 startNewGame 呼叫以帶入轉世傳承
-      const modal = document.getElementById('creation-modal');
-      modal.classList.remove('hidden');
-      const startBtn = modal.querySelector('button[onclick="startNewGame()"]');
-      if (startBtn) {
-        startBtn.onclick = () => {
-          startBtn.onclick = () => startNewGame();
-          startNewGame(inherit);
-        };
-      }
-      showToast('輪迴開啟！請重新選定新一世命盤（將繼承悟性+6、戰力+35、主修+3）', 'info');
-    }
-
-    // ==================== 每季因果選項生成與執行 ====================
-    const EQUIP_NAMES_BY_SLOT = {
-      weapon:    ['青鋒靈劍', '紫電雷鳴劍', '玄霜斬妖刀', '赤霄焚天劍', '太乙分光劍', '誅仙戮神劍', '鴻蒙開天斧'],
-      armor:     ['流雲法衣', '玄龜八卦袍', '紫金鎖子仙甲', '九霄星辰羽衣', '混元無極道袍', '太初混沌神鎧'],
-      treasure1: ['乾坤八卦鏡', '山河社稷圖', '番天印', '九龍神火罩', '太極陰陽圖', '東皇混沌鐘'],
-      treasure2: ['定海神珠', '落魂鐘', '七寶妙樹', '紫金紅葫蘆', '打神鞭', '造化青蓮'],
-      mount:     ['踏雲白鶴', '赤焰麒麟', '紫電追風豹', '九天應龍', '太古金翅大鵬', '混沌神獸白澤']
+      main: '主修心法',
+      sub: '輔修秘典',
+      move: '遁法身法',
+      attack: '攻伐神通',
+      body: '鍊體護身'
     };
 
     const SKILL_NAMES_BY_SLOT = {
-      main:   ['青木長生功', '紫府朝元經', '九轉金丹訣', '太上忘情錄', '大羅混元真經', '太初鴻蒙道典'],
-      sub:    ['小周天星辰訣', '萬劍歸宗心法', '大衍神算訣', '陰陽造化經', '諸天星斗大陣錄'],
-      escape: ['御風步', '雷光遁法', '縮地成寸', '縱地金光', '大挪移虛空遁'],
-      attack: ['紫霄神雷術', '萬劍訣', '焚天掌', '大荒囚天指', '太初滅世劍氣', '一氣化三清'],
-      body:   ['鐵布衫', '金剛不壞神功', '九轉玄功', '不滅金身訣', '混沌魔神煉體術']
+      main:   ['長春吐納訣', '紫氣東來訣', '太上忘情錄', '九轉玄功', '太初混元經'],
+      sub:    ['小周天星斗術', '大衍神算', '枯木逢春訣', '萬劍歸宗訣', '混沌造化典'],
+      move:   ['御風術', '縮地成寸', '金光縱地法', '鯤鵬逍遙遊', '因果瞬移訣'],
+      attack: ['烈火掌', '庚金劍氣', '紫霄神雷', '大荒囚天指', '一劍開天門'],
+      body:   ['鐵布衫', '金鐘罩', '龍象般若功', '八九玄功', '不滅金身訣']
     };
+
+    const COMPANION_NAMES = ['蘇清雪', '慕容嫣', '洛璃仙子', '雲韻', '南宮婉', '紫霞仙子', '白淺月'];
+    const DISCIPLE_NAMES = ['林小凡', '葉靈兒', '韓立誠', '蕭炎武', '石昊天', '王林道', '陳平安', '白小純', '孟浩然', '方寒羽'];
 
     const NEMESIS_POOL = [
       { name: '血河魔宗少主・厲無涯', origin: '魔道天驕' },
@@ -824,6 +435,435 @@
       { name: '噬魂殿主・黑心老魔', origin: '域外天魔' }
     ];
 
+    // 50 款 Q 版國風修仙盲盒公仔圖鑑（參照高馬尾劍修、水藍龍氣少主、白髮狐耳靈女、紅裙丹仙、白兜帽金面丹師、金臂老祖、萌系靈蛛等風格）
+    const Q_CHIBI_50_STYLES = [
+      { id: 1,  name: '青鋒黑衣劍修', robe: '#1e293b', trim: '#34d399', hair: '#0f172a', hairType: 'ponytail', base: 'jade',    aura: 'sword',   eye: '#d97706' },
+      { id: 2,  name: '滄瀾水龍少主', robe: '#7dd3fc', trim: '#fbbf24', hair: '#1e1b4b', hairType: 'spiky',    base: 'water',   aura: 'dragon',  eye: '#2563eb' },
+      { id: 3,  name: '雪狐白髮靈女', robe: '#f8fafc', trim: '#f43f5e', hair: '#f1f5f9', hairType: 'fox',      base: 'lotus',   aura: 'petal',   eye: '#10b981' },
+      { id: 4,  name: '絳紗紫眸仙子', robe: '#be123c', trim: '#fbbf24', hair: '#18181b', hairType: 'long',     base: 'mist',    aura: 'bottle',  eye: '#9333ea' },
+      { id: 5,  name: '玄黃烈焰劍客', robe: '#eab308', trim: '#fef08a', hair: '#09090b', hairType: 'ponytail', base: 'flame',   aura: 'sword',   eye: '#b45309' },
+      { id: 6,  name: '聖白金面丹師', robe: '#f8fafc', trim: '#eab308', hair: '#e2e8f0', hairType: 'hood',     base: 'gold',    aura: 'orb',     eye: '#d97706' },
+      { id: 7,  name: '幽藍咒印術士', robe: '#1d4ed8', trim: '#60a5fa', hair: '#94a3b8', hairType: 'hood',     base: 'emerald', aura: 'rune',    eye: '#38bdf8' },
+      { id: 8,  name: '金臂鎮嶽老祖', robe: '#2563eb', trim: '#f59e0b', hair: '#cbd5e1', hairType: 'elder',    base: 'rock',    aura: 'fist',    eye: '#f59e0b' },
+      { id: 9,  name: '太初白玉靈蛛', robe: '#ffffff', trim: '#cbd5e1', hair: '#ffffff', hairType: 'spider',   base: 'mist',    aura: 'cute',    eye: '#09090b' },
+      { id: 10, name: '赤冠丹霞靈蛛', robe: '#ffffff', trim: '#fb7185', hair: '#f43f5e', hairType: 'spider',   base: 'flame',   aura: 'cute',    eye: '#09090b' },
+      { id: 11, name: '紫霄雷罰真君', robe: '#581c87', trim: '#e879f9', hair: '#f8fafc', hairType: 'ponytail', base: 'thunder', aura: 'orb',     eye: '#c084fc' },
+      { id: 12, name: '青蓮竹影書生', robe: '#059669', trim: '#a7f3d0', hair: '#1e293b', hairType: 'bun',      base: 'jade',    aura: 'petal',   eye: '#047857' },
+      { id: 13, name: '赤霄焚天戰神', robe: '#dc2626', trim: '#fbbf24', hair: '#18181b', hairType: 'spiky',    base: 'flame',   aura: 'sword',   eye: '#ef4444' },
+      { id: 14, name: '廣寒冰魄聖女', robe: '#bae6fd', trim: '#ffffff', hair: '#e0f2fe', hairType: 'long',     base: 'water',   aura: 'petal',   eye: '#0284c7' },
+      { id: 15, name: '九幽冥火鬼王', robe: '#312e81', trim: '#2dd4bf', hair: '#0f172a', hairType: 'spiky',    base: 'emerald', aura: 'rune',    eye: '#2dd4bf' },
+      { id: 16, name: '金剛伏魔武僧', robe: '#d97706', trim: '#fef08a', hair: '#cbd5e1', hairType: 'elder',    base: 'gold',    aura: 'fist',    eye: '#b45309' },
+      { id: 17, name: '天狐九尾妖姬', robe: '#f43f5e', trim: '#fbcfe8', hair: '#fff1f2', hairType: 'fox',      base: 'lotus',   aura: 'orb',     eye: '#e11d48' },
+      { id: 18, name: '星河天機道長', robe: '#1e1b4b', trim: '#fde047', hair: '#f1f5f9', hairType: 'bun',      base: 'gold',    aura: 'rune',    eye: '#eab308' },
+      { id: 19, name: '碧波龍宮太子', robe: '#0284c7', trim: '#7dd3fc', hair: '#0c4a6e', hairType: 'ponytail', base: 'water',   aura: 'dragon',  eye: '#38bdf8' },
+      { id: 20, name: '藥王谷青囊童', robe: '#16a34a', trim: '#fde047', hair: '#1e293b', hairType: 'bun',      base: 'jade',    aura: 'bottle',  eye: '#15803d' },
+      { id: 21, name: '崑崙雪域劍姬', robe: '#e2e8f0', trim: '#38bdf8', hair: '#0f172a', hairType: 'long',     base: 'water',   aura: 'sword',   eye: '#0284c7' },
+      { id: 22, name: '焚香谷赤袍使', robe: '#9a3412', trim: '#fdba74', hair: '#18181b', hairType: 'hood',     base: 'flame',   aura: 'orb',     eye: '#ea580c' },
+      { id: 23, name: '太乙拂塵天師', robe: '#f8fafc', trim: '#3b82f6', hair: '#cbd5e1', hairType: 'elder',    base: 'lotus',   aura: 'rune',    eye: '#2563eb' },
+      { id: 24, name: '暗影夜行刺客', robe: '#09090b', trim: '#a855f7', hair: '#27272a', hairType: 'hood',     base: 'thunder', aura: 'sword',   eye: '#a855f7' },
+      { id: 25, name: '瑤池蟠桃仙娥', robe: '#f472b6', trim: '#fef08a', hair: '#1e293b', hairType: 'long',     base: 'lotus',   aura: 'petal',   eye: '#db2777' },
+      { id: 26, name: '離火朱雀神女', robe: '#ef4444', trim: '#fde047', hair: '#7f1d1d', hairType: 'fox',      base: 'flame',   aura: 'petal',   eye: '#f59e0b' },
+      { id: 27, name: '玄武重鎧力士', robe: '#334155', trim: '#38bdf8', hair: '#0f172a', hairType: 'spiky',    base: 'rock',    aura: 'fist',    eye: '#0ea5e9' },
+      { id: 28, name: '白虎庚金戰將', robe: '#f1f5f9', trim: '#f59e0b', hair: '#f8fafc', hairType: 'spiky',    base: 'gold',    aura: 'sword',   eye: '#d97706' },
+      { id: 29, name: '青龍木皇道尊', robe: '#047857', trim: '#34d399', hair: '#064e3b', hairType: 'ponytail', base: 'jade',    aura: 'dragon',  eye: '#10b981' },
+      { id: 30, name: '千機傀儡少閣', robe: '#b45309', trim: '#fde047', hair: '#1e293b', hairType: 'bun',      base: 'rock',    aura: 'orb',     eye: '#f59e0b' },
+      { id: 31, name: '紫竹林小龍女', robe: '#10b981', trim: '#fef08a', hair: '#0f172a', hairType: 'fox',      base: 'jade',    aura: 'dragon',  eye: '#059669' },
+      { id: 32, name: '血河魔宗聖子', robe: '#881337', trim: '#fb7185', hair: '#09090b', hairType: 'ponytail', base: 'flame',   aura: 'sword',   eye: '#f43f5e' },
+      { id: 33, name: '大衍陣道宗師', robe: '#1e3a8a', trim: '#93c5fd', hair: '#e2e8f0', hairType: 'elder',    base: 'water',   aura: 'rune',    eye: '#60a5fa' },
+      { id: 34, name: '琉璃淨瓶觀音', robe: '#fefce8', trim: '#34d399', hair: '#1e293b', hairType: 'long',     base: 'lotus',   aura: 'bottle',  eye: '#10b981' },
+      { id: 35, name: '雷澤神鼓雷公', robe: '#4c1d95', trim: '#facc15', hair: '#3b0764', hairType: 'spiky',    base: 'thunder', aura: 'fist',    eye: '#facc15' },
+      { id: 36, name: '南明離火丹帝', robe: '#c2410c', trim: '#fde047', hair: '#f8fafc', hairType: 'bun',      base: 'flame',   aura: 'bottle',  eye: '#f97316' },
+      { id: 37, name: '北冥鯤鵬妖皇', robe: '#0f172a', trim: '#38bdf8', hair: '#e0f2fe', hairType: 'ponytail', base: 'water',   aura: 'dragon',  eye: '#0284c7' },
+      { id: 38, name: '蜀山御劍真傳', robe: '#f8fafc', trim: '#0ea5e9', hair: '#0f172a', hairType: 'ponytail', base: 'jade',    aura: 'sword',   eye: '#0284c7' },
+      { id: 39, name: '百花谷蝶戀仙', robe: '#ec4899', trim: '#a7f3d0', hair: '#3b0764', hairType: 'fox',      base: 'lotus',   aura: 'petal',   eye: '#ec4899' },
+      { id: 40, name: '鎮元地仙老祖', robe: '#78350f', trim: '#fcd34d', hair: '#f1f5f9', hairType: 'elder',    base: 'rock',    aura: 'orb',     eye: '#d97706' },
+      { id: 41, name: '幽冥黑白無常', robe: '#18181b', trim: '#f8fafc', hair: '#f8fafc', hairType: 'hood',     base: 'mist',    aura: 'rune',    eye: '#94a3b8' },
+      { id: 42, name: '赤腳大仙遊方', robe: '#ca8a04', trim: '#fef08a', hair: '#94a3b8', hairType: 'elder',    base: 'gold',    aura: 'bottle',  eye: '#eab308' },
+      { id: 43, name: '九天玄女戰姬', robe: '#4338ca', trim: '#fbbf24', hair: '#1e1b4b', hairType: 'long',     base: 'thunder', aura: 'sword',   eye: '#818cf8' },
+      { id: 44, name: '太陰玉兔靈童', robe: '#fdf2f8', trim: '#f472b6', hair: '#ffffff', hairType: 'fox',      base: 'mist',    aura: 'cute',    eye: '#db2777' },
+      { id: 45, name: '金烏十太子',   robe: '#f59e0b', trim: '#dc2626', hair: '#7c2d12', hairType: 'spiky',    base: 'flame',   aura: 'orb',     eye: '#ef4444' },
+      { id: 46, name: '碧遊宮截教仙', robe: '#065f46', trim: '#fbbf24', hair: '#0f172a', hairType: 'bun',      base: 'emerald', aura: 'sword',   eye: '#10b981' },
+      { id: 47, name: '玉虛宮闡教首', robe: '#fef9c3', trim: '#0284c7', hair: '#cbd5e1', hairType: 'bun',      base: 'gold',    aura: 'rune',    eye: '#0284c7' },
+      { id: 48, name: '萬妖谷小熊貓', robe: '#ea580c', trim: '#ffffff', hair: '#18181b', hairType: 'fox',      base: 'jade',    aura: 'cute',    eye: '#ea580c' },
+      { id: 49, name: '紫霞仙子劍靈', robe: '#7e22ce', trim: '#f472b6', hair: '#1e1b4b', hairType: 'long',     base: 'lotus',   aura: 'sword',   eye: '#c084fc' },
+      { id: 50, name: '混沌鴻蒙道尊', robe: '#312e81', trim: '#fde047', hair: '#f8fafc', hairType: 'ponytail', base: 'gold',    aura: 'dragon',  eye: '#facc15' }
+    ];
+
+    function getRandomChibiStyle() {
+      return Q_CHIBI_50_STYLES[Math.floor(Math.random() * Q_CHIBI_50_STYLES.length)];
+    }
+
+    // ==================== 2. 起始命盤庫（25點上限，每項可單獨重抽6項） ====================
+    const MAX_CREATION_POINTS = 25;
+
+    const ALL_BACKGROUNDS = [
+      { id: 'bg1',  name: '山村採藥童',   cost: 1, desc: '熟識百草，開局靈石+200、靈丹+3', root: 1, insight: 1, luck: 1, soul: 0, money: 200, pills: 3 },
+      { id: 'bg2',  name: '沒落修真世家', cost: 3, desc: '祖傳殘卷，悟性+3、靈石+500', root: 1, insight: 3, luck: 1, soul: 2, money: 500, pills: 2 },
+      { id: 'bg3',  name: '仙門外門雜役', cost: 2, desc: '耳濡目染，根骨+2、悟性+2', root: 2, insight: 2, luck: 1, soul: 1, money: 300, pills: 2 },
+      { id: 'bg4',  name: '皇朝落難皇子', cost: 4, desc: '龍氣護體，氣運+4、靈石+900', root: 2, insight: 2, luck: 4, soul: 1, money: 900, pills: 4 },
+      { id: 'bg5',  name: '古寺掃地沙彌', cost: 3, desc: '禅心通明，神識+4、悟性+2', root: 1, insight: 2, luck: 2, soul: 4, money: 250, pills: 3 },
+      { id: 'bg6',  name: '荒野孤狼遺孤', cost: 2, desc: '生死磨礪，根骨+3、氣運+2', root: 3, insight: 1, luck: 2, soul: 1, money: 220, pills: 2 },
+      { id: 'bg7',  name: '商賈巨富少主', cost: 4, desc: '財通仙神，開局靈石+1500、氣運+3', root: 1, insight: 2, luck: 3, soul: 1, money: 1500, pills: 5 },
+      { id: 'bg8',  name: '天機閣棄徒',   cost: 5, desc: '窺得一線天機，悟性+4、神識+4', root: 2, insight: 4, luck: 2, soul: 4, money: 400, pills: 3 },
+      { id: 'bg9',  name: '隱世劍仙傳人', cost: 6, desc: '劍心通明，根骨+4、神識+4、戰力大增', root: 4, insight: 3, luck: 2, soul: 4, money: 500, pills: 4 },
+      { id: 'bg10', name: '轉世大能殘魂', cost: 7, desc: '前世記憶覺醒，全屬性+4、靈石+800', root: 4, insight: 4, luck: 3, soul: 4, money: 800, pills: 5 }
+    ];
+
+    const ALL_INNATE_TREASURES = [
+      { id: 'tr0', name: '無先天至寶特權', cost: 0, desc: '赤手空拳問大道，全靠自身造化', cultBonus: 0, moneyBonus: 0 },
+      { id: 'tr1', name: '太初造化珠',     cost: 6, desc: '修煉吸納靈氣效率 +35%，每季自動滋養法力', cultBonus: 0.35, moneyBonus: 0.1 },
+      { id: 'tr2', name: '乾坤因果鏡',     cost: 5, desc: '逢凶化吉，氣運 +25%，奇遇收益提升', cultBonus: 0.15, moneyBonus: 0.25 },
+      { id: 'tr3', name: '混沌萬靈鼎',     cost: 6, desc: '煉丹與百藝產出價值 +40%，丹藥藥效提升', cultBonus: 0.2, moneyBonus: 0.4 },
+      { id: 'tr4', name: '河圖洛書殘頁',   cost: 5, desc: '悟道速度 +30%，參悟功法事半功倍', cultBonus: 0.3, moneyBonus: 0.15 },
+      { id: 'tr5', name: '青蓮建木之心',   cost: 4, desc: '生機綿長，壽元上限 +120 載，修煉 +20%', cultBonus: 0.2, moneyBonus: 0.1 },
+      { id: 'tr6', name: '招財聚寶金蟾',   cost: 4, desc: '八藝售出與懸賞靈石收益 +50%', cultBonus: 0.1, moneyBonus: 0.5 },
+      { id: 'tr7', name: '誅仙古劍劍意',   cost: 7, desc: '戰力威能 +40%，斬殺宿敵勝率暴增', cultBonus: 0.25, moneyBonus: 0.2 }
+    ];
+
+    const ALL_PHYSIQUES = [
+      { id: 'ph0', name: '凡胎道體',     cost: 0, desc: '平平無奇之軀，勝在可塑性強', cultBonus: 0, root: 0 },
+      { id: 'ph1', name: '先天純陽體',   cost: 4, desc: '氣血如龍，修煉速度 +20%，根骨 +3', cultBonus: 0.2, root: 3 },
+      { id: 'ph2', name: '太陰玄冰體',   cost: 4, desc: '神識澄澈，修煉速度 +20%，神識 +3', cultBonus: 0.2, root: 2 },
+      { id: 'ph3', name: '荒古聖體（初覺）', cost: 7, desc: '肉身成聖之資，修煉 +35%，根骨 +5', cultBonus: 0.35, root: 5 },
+      { id: 'ph4', name: '先天道胎',     cost: 6, desc: '近道之軀，悟性 +4，修煉速度 +30%', cultBonus: 0.3, root: 3 },
+      { id: 'ph5', name: '青帝長生體',   cost: 5, desc: '萬木朝宗，壽元 +150 載，修煉 +25%', cultBonus: 0.25, root: 3 },
+      { id: 'ph6', name: '九霄雷劫體',   cost: 5, desc: '無懼天劫，渡劫成功率與修煉 +25%', cultBonus: 0.25, root: 4 },
+      { id: 'ph7', name: '混沌神魔體',   cost: 8, desc: '吞吐混沌，修煉速度 +45%，全屬性 +3', cultBonus: 0.45, root: 4 }
+    ];
+
+    const ALL_SPIRIT_ROOTS = [
+      { id: 'rt0', name: '五行雜靈根',   cost: 0, desc: '五靈俱全卻斑駁，穩步修行', cultBonus: 0 },
+      { id: 'rt1', name: '三靈根・真靈資', cost: 2, desc: '吸納靈氣速度 +15%', cultBonus: 0.15 },
+      { id: 'rt2', name: '雙靈根・地靈資', cost: 4, desc: '吸納靈氣速度 +28%', cultBonus: 0.28 },
+      { id: 'rt3', name: '單系天靈根',   cost: 6, desc: '天眷之子，修煉速度 +42%', cultBonus: 0.42 },
+      { id: 'rt4', name: '風雷異靈根',   cost: 5, desc: '攻伐凌厲，修煉速度 +34%', cultBonus: 0.34 },
+      { id: 'rt5', name: '冰火雙生靈根', cost: 5, desc: '陰陽相濟，修煉速度 +34%', cultBonus: 0.34 },
+      { id: 'rt6', name: '混沌太初靈根', cost: 8, desc: '萬法歸一，修煉速度 +55%', cultBonus: 0.55 }
+    ];
+
+    let creationPool = { bg: [], treasure: [], physique: [], root: [] };
+    let selectedCreation = {
+      bg: ALL_BACKGROUNDS[0],
+      treasure: ALL_INNATE_TREASURES[0],
+      physique: ALL_PHYSIQUES[0],
+      root: ALL_SPIRIT_ROOTS[0]
+    };
+
+    function pickRandomSix(arr, guaranteedFirst = null) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      let six = copy.slice(0, 6);
+      if (guaranteedFirst && !six.some(x => x.id === guaranteedFirst.id)) {
+        six[0] = guaranteedFirst;
+      }
+      return six;
+    }
+
+    function getUsedPoints() {
+      return (selectedCreation.bg?.cost || 0) +
+             (selectedCreation.treasure?.cost || 0) +
+             (selectedCreation.physique?.cost || 0) +
+             (selectedCreation.root?.cost || 0);
+    }
+
+    function rerollCategory(cat) {
+      if (cat === 'bg') {
+        creationPool.bg = pickRandomSix(ALL_BACKGROUNDS);
+        selectedCreation.bg = creationPool.bg.find(x => x.cost <= 3) || creationPool.bg[0];
+      } else if (cat === 'treasure') {
+        creationPool.treasure = pickRandomSix(ALL_INNATE_TREASURES, ALL_INNATE_TREASURES[0]);
+        selectedCreation.treasure = creationPool.treasure[0];
+      } else if (cat === 'physique') {
+        creationPool.physique = pickRandomSix(ALL_PHYSIQUES, ALL_PHYSIQUES[0]);
+        selectedCreation.physique = creationPool.physique[0];
+      } else if (cat === 'root') {
+        creationPool.root = pickRandomSix(ALL_SPIRIT_ROOTS, ALL_SPIRIT_ROOTS[0]);
+        selectedCreation.root = creationPool.root[0];
+      }
+      // 確保總點數不超過 25 點
+      while (getUsedPoints() > MAX_CREATION_POINTS) {
+        if (selectedCreation.treasure.cost > 0) selectedCreation.treasure = ALL_INNATE_TREASURES[0];
+        else if (selectedCreation.physique.cost > 0) selectedCreation.physique = ALL_PHYSIQUES[0];
+        else if (selectedCreation.root.cost > 0) selectedCreation.root = ALL_SPIRIT_ROOTS[0];
+        else selectedCreation.bg = ALL_BACKGROUNDS[0];
+      }
+      renderCreationPool();
+    }
+
+    function rollAllRandomPool() {
+      creationPool.bg = pickRandomSix(ALL_BACKGROUNDS);
+      creationPool.treasure = pickRandomSix(ALL_INNATE_TREASURES, ALL_INNATE_TREASURES[0]);
+      creationPool.physique = pickRandomSix(ALL_PHYSIQUES, ALL_PHYSIQUES[0]);
+      creationPool.root = pickRandomSix(ALL_SPIRIT_ROOTS, ALL_SPIRIT_ROOTS[0]);
+      selectedCreation.bg = creationPool.bg[0];
+      selectedCreation.treasure = creationPool.treasure[0];
+      selectedCreation.physique = creationPool.physique[0];
+      selectedCreation.root = creationPool.root[0];
+      while (getUsedPoints() > MAX_CREATION_POINTS) {
+        selectedCreation.bg = ALL_BACKGROUNDS[0];
+      }
+      renderCreationPool();
+    }
+
+    function randomDaoName() {
+      const prefixes = ['太初', '紫霄', '玄天', '青蓮', '九幽', '長生', '無極', '星河', '逍遙', '混沌'];
+      const suffixes = ['道人', '真君', '劍仙', '散人', '老祖', '尊者', '居士', '仙子'];
+      const name = prefixes[Math.floor(Math.random() * prefixes.length)] + suffixes[Math.floor(Math.random() * suffixes.length)];
+      document.getElementById('input-dao-name').value = name;
+    }
+
+    function autoRandomBuild() {
+      randomDaoName();
+      const arts = Object.keys(EIGHT_ARTS_META);
+      document.getElementById('select-primary-art').value = arts[Math.floor(Math.random() * arts.length)];
+      for (let attempt = 0; attempt < 40; attempt++) {
+        const bg = creationPool.bg[Math.floor(Math.random() * creationPool.bg.length)];
+        const tr = creationPool.treasure[Math.floor(Math.random() * creationPool.treasure.length)];
+        const ph = creationPool.physique[Math.floor(Math.random() * creationPool.physique.length)];
+        const rt = creationPool.root[Math.floor(Math.random() * creationPool.root.length)];
+        const total = bg.cost + tr.cost + ph.cost + rt.cost;
+        if (total <= MAX_CREATION_POINTS && total >= 16) {
+          selectedCreation = { bg, treasure: tr, physique: ph, root: rt };
+          renderCreationPool();
+          return;
+        }
+      }
+      selectedCreation = {
+        bg: creationPool.bg[0],
+        treasure: ALL_INNATE_TREASURES[0],
+        physique: ALL_PHYSIQUES[0],
+        root: ALL_SPIRIT_ROOTS[0]
+      };
+      renderCreationPool();
+    }
+
+    function selectCreationItem(cat, id) {
+      const poolMap = {
+        bg: creationPool.bg,
+        treasure: creationPool.treasure,
+        physique: creationPool.physique,
+        root: creationPool.root
+      };
+      const item = poolMap[cat].find(x => x.id === id);
+      if (!item) return;
+      const prev = selectedCreation[cat];
+      selectedCreation[cat] = item;
+      if (getUsedPoints() > MAX_CREATION_POINTS) {
+        selectedCreation[cat] = prev;
+        showToast(`先天氣運上限為 ${MAX_CREATION_POINTS} 點，點數不足！`, 'warn');
+        return;
+      }
+      renderCreationPool();
+    }
+
+    function renderCreationPool() {
+      const left = MAX_CREATION_POINTS - getUsedPoints();
+      document.getElementById('pool-points-left').textContent = left;
+
+      const renderGroup = (elId, cat, list, selectedItem) => {
+        const el = document.getElementById(elId);
+        if (!el) return;
+        el.innerHTML = list.map(item => {
+          const isSel = selectedItem && selectedItem.id === item.id;
+          return `
+            <button onclick="selectCreationItem('${cat}', '${item.id}')"
+              class="w-full text-left p-2 rounded-xl border transition ${
+                isSel
+                  ? 'bg-amber-500/20 border-amber-400 text-amber-100'
+                  : 'bg-slate-900/80 hover:bg-slate-800 border-slate-800 text-slate-300'
+              }">
+              <div class="flex items-center justify-between text-xs font-bold">
+                <span>${item.name}</span>
+                <span class="px-1.5 py-0.5 rounded bg-slate-950 text-amber-300">${item.cost} 點</span>
+              </div>
+              <div class="text-[11px] text-slate-400 mt-0.5">${item.desc}</div>
+            </button>
+          `;
+        }).join('');
+      };
+
+      renderGroup('pool-bg-list', 'bg', creationPool.bg, selectedCreation.bg);
+      renderGroup('pool-treasure-list', 'treasure', creationPool.treasure, selectedCreation.treasure);
+      renderGroup('pool-physique-list', 'physique', creationPool.physique, selectedCreation.physique);
+      renderGroup('pool-root-list', 'root', creationPool.root, selectedCreation.root);
+    }
+
+    function openCreationModal() {
+      if (autoPlayTimer) toggleAutoPlay(true);
+      rollAllRandomPool();
+      document.getElementById('creation-modal').classList.remove('hidden');
+    }
+
+    // ==================== 3. 遊戲主狀態與核心演算法 ====================
+    let state = null;
+
+    function levelToStageText(totalLv) {
+      const clamped = Math.max(1, Math.min(150, Math.floor(totalLv || 1)));
+      const sIdx = Math.min(STAGES.length - 1, Math.floor((clamped - 1) / 10));
+      const sub = ((clamped - 1) % 10) + 1;
+      return `${STAGES[sIdx]} 第 ${sub} 層`;
+    }
+
+    function getMaxMana() {
+      if (!state) return 100;
+      const stageBase = 100 * Math.pow(3.2, state.stageIdx);
+      const subMult = 1 + (state.subLayer - 1) * 0.35;
+      return Math.floor(stageBase * subMult);
+    }
+
+    function getCraftUnitPrice(artKey) {
+      const meta = EIGHT_ARTS_META[artKey] || EIGHT_ARTS_META.alchemy;
+      const stageMult = Math.pow(2.3, state ? state.stageIdx : 0);
+      const trBonus = 1 + (state?.treasure?.moneyBonus || 0);
+      return Math.floor(meta.basePrice * stageMult * trBonus);
+    }
+
+    function recalcTotalPower() {
+      if (!state) return 100;
+      let p = (state.stageIdx * 10 + state.subLayer) * 35 * Math.pow(1.45, state.stageIdx);
+      p += (state.root + state.insight + state.luck + state.soul) * 12;
+      Object.values(state.equipped).forEach(eq => {
+        if (eq) p += eq.power * (1 + (eq.refine || 0) * 0.25);
+      });
+      Object.values(state.equippedSkills).forEach(sk => {
+        if (sk) p += sk.power * (1 + (sk.level || 1) * 0.2);
+      });
+      state.power = Math.floor(p);
+      return state.power;
+    }
+
+    function startNewGame() {
+      const daoName = (document.getElementById('input-dao-name').value || '太初道人').trim();
+      const primaryArt = document.getElementById('select-primary-art').value || 'alchemy';
+      const bg = selectedCreation.bg;
+      const tr = selectedCreation.treasure;
+      const ph = selectedCreation.physique;
+      const rt = selectedCreation.root;
+
+      state = {
+        daoName,
+        primaryArt,
+        artLevel: 1,
+        bg,
+        treasure: tr,
+        physique: ph,
+        spiritRoot: rt,
+        realmIdx: 0,
+        stageIdx: 0,
+        subLayer: 1,
+        mana: 0,
+        age: 16,
+        lifespan: 120 + (tr.id === 'tr5' ? 120 : 0) + (ph.id === 'ph5' ? 150 : 0),
+        turn: 1,
+        money: 200 + (bg.money || 0),
+        pills: 2 + (bg.pills || 0),
+        root: 5 + (bg.root || 0) + (ph.root || 0),
+        insight: 5 + (bg.insight || 0),
+        luck: 5 + (bg.luck || 0),
+        soul: 5 + (bg.soul || 0),
+        power: 120,
+        craftInv: {},
+        equipped: {
+          weapon: { name: '練氣階・青鋒劍', stageIdx: 0, power: 15, refine: 0 },
+          armor:  { name: '練氣階・粗布道袍', stageIdx: 0, power: 12, refine: 0 },
+          relic1: null,
+          relic2: null,
+          mount:  null
+        },
+        equippedSkills: {
+          main:   { name: '長春吐納訣', power: 18, level: 1 },
+          sub:    null,
+          move:   null,
+          attack: null,
+          body:   null
+        },
+        heroStyle: getRandomChibiStyle(),
+        companions: [
+          { name: '蘇清雪', title: '青梅道侶', totalLevel: 2, affinity: 85, chibi: Q_CHIBI_50_STYLES[3] }
+        ],
+        disciples: [
+          { name: '林小凡', totalLevel: 1, chibi: Q_CHIBI_50_STYLES[1] },
+          { name: '葉靈兒', totalLevel: 1, chibi: Q_CHIBI_50_STYLES[2] }
+        ],
+        nemeses: [],
+        logs: [],
+        currentChoices: []
+      };
+
+      recalcTotalPower();
+      generateSeasonChoices();
+      addLog(`🌟 【${daoName}】踏入太初仙途！出身「${bg.name}」，身負「${ph.name}」與「${rt.name}」，主修「${EIGHT_ARTS_META[primaryArt].name}」。`);
+      document.getElementById('creation-modal').classList.add('hidden');
+      renderAll();
+
+      // 踏入仙途後立即自動啟動 1 分鐘 120 回合五選一推演
+      if (!autoPlayTimer) {
+        toggleAutoPlay(false);
+      }
+    }
+
+    function addLog(text) {
+      if (!state) return;
+      state.logs.unshift({ turn: state.turn, text });
+      if (state.logs.length > 80) state.logs.pop();
+    }
+
+    function gainMana(amount) {
+      if (!state) return;
+      const bonus = 1 + (state.treasure?.cultBonus || 0) + (state.physique?.cultBonus || 0) + (state.spiritRoot?.cultBonus || 0) + state.insight * 0.02;
+      state.mana += Math.floor(amount * bonus);
+      while (state.mana >= getMaxMana() && state.subLayer < 10) {
+        state.mana -= getMaxMana();
+        state.subLayer += 1;
+        addLog(`✨ 水到渠成！修為晉升至【${STAGES[state.stageIdx]} 第 ${state.subLayer} 層】！`);
+      }
+      if (state.mana > getMaxMana() && state.subLayer >= 10) {
+        state.mana = getMaxMana();
+      }
+      recalcTotalPower();
+    }
+
+    function triggerManualBreakthrough() {
+      if (!state) return;
+      if (state.subLayer < 10 || state.mana < getMaxMana()) {
+        showToast('需修至第 10 層圓滿方可渡劫突破大階層！', 'warn');
+        return;
+      }
+      if (state.stageIdx >= STAGES.length - 1) {
+        openDaoSummaryModal();
+        return;
+      }
+      state.stageIdx += 1;
+      state.subLayer = 1;
+      state.mana = 0;
+      state.lifespan += Math.floor(80 * Math.pow(1.4, state.stageIdx));
+      recalcTotalPower();
+      addLog(`⚡ 紫霄神雷淬體！成功渡劫跨入【${STAGES[state.stageIdx]} 第 1 層】，壽元暴增至 ${state.lifespan} 載！`);
+      triggerCanvasFx('breakthrough', `渡劫破境：${STAGES[state.stageIdx]}境！`);
+
+      if (state.stageIdx === STAGES.length - 1) {
+        if (autoPlayTimer) toggleAutoPlay(true);
+        addLog(`👑 登臨絕巔【合道境】！大道圓滿，開啟太初大道總結天書！`);
+        openDaoSummaryModal();
+      }
+      renderAll();
+    }
+
+    function ascendRealm() {
+      if (!state || state.realmIdx >= REALMS.length - 1) return;
+      const reqStage = REALMS[state.realmIdx].minStageToLeave;
+      if (state.stageIdx < reqStage) return;
+      state.realmIdx += 1;
+      state.money = Math.max(500, Math.floor(state.money * 0.2));
+      addLog(`🌌 破碎虛空！離開舊界域，飛昇進入【${REALMS[state.realmIdx].name}】，貨幣升格為「${REALMS[state.realmIdx].currency}」！`);
+      triggerCanvasFx('breakthrough', `飛昇：${REALMS[state.realmIdx].name}`);
+      renderAll();
+    }
+
+    // ==================== 4. 當季因果抉擇（固定五選一） ====================
     function generateSeasonChoices() {
       if (!state) return;
       const sIdx = state.stageIdx;
@@ -897,441 +937,270 @@
         desc: `施展主修${artMeta.name}接取懸賞，賺取豐厚靈石與悟性`
       };
 
-      // 6. 賜丹護道（強化道侶與弟子）
-      const c6 = {
-        type: 'nurture',
-        cost: 0,
-        title: '💞 指點道侶與門下弟子',
-        desc: '講道傳法提升道侶弟子修為境界，增強每季反哺'
-      };
-
-      state.currentChoices = [c1, c2, c3, c4, c5, c6];
+      state.currentChoices = [c1, c2, c3, c4, c5];
     }
 
     function executeSeasonChoice(idx) {
-      if (!state || state.lifespan <= 0) return;
+      if (!state) return;
       const choice = state.currentChoices[idx] || state.currentChoices[0];
-      const mult = Math.pow(2.4, state.stageIdx);
-      const artMult = 1 + (state.arts[state.primaryArt] || 1) * 0.12;
-      const trManaMult = 1 + ((state.treasure?.manaPct || 0) + (state.physique?.manaPct || 0) + (state.root?.manaPct || 0)) / 100;
-      const trMoneyMult = 1 + (state.treasure?.moneyPct || 0) / 100;
+      if (!choice) return;
+      const mult = Math.pow(2.5, state.stageIdx);
 
       if (choice.type === 'cultivate') {
-        const gain = Math.floor((38 + state.comprehension * 3.5) * mult * trManaMult);
+        const gain = Math.floor((38 + state.root * 4) * mult);
         gainMana(gain);
-        addLog(`🧘 第 ${state.turn} 季：於洞府閉關吐納，汲取天地靈氣，修為增加 +${gain}。`);
-        triggerCanvasFx('cultivate', `+${gain} 修為`);
+        addLog(`🧘 洞府閉關吐納一季，煉化天地靈氣，修為精進 +${gain}。`);
+        triggerCanvasFx('cultivate', `閉關吐納 +${gain}`);
       } else if (choice.type === 'equip') {
-        if (state.money < choice.cost) {
-          const fallbackGain = Math.floor(30 * mult * trManaMult);
-          gainMana(fallbackGain);
-          addLog(`💸 靈石不足購置【${choice.equipName}】，轉而靜心打坐，修為 +${fallbackGain}。`);
-          triggerCanvasFx('cultivate', `+${fallbackGain} 修為`);
+        if (state.money >= choice.cost) {
+          state.money -= choice.cost;
+          state.equipped[choice.slot] = {
+            name: choice.equipName,
+            stageIdx: choice.stageIdx,
+            power: choice.equipPower,
+            refine: 0
+          };
+          addLog(`🏪 耗費 ${choice.cost} 購得【${choice.equipName}】，裝備於${EQUIP_SLOTS[choice.slot]}！`);
+          triggerCanvasFx('treasure', `換裝：${choice.equipName}`);
         } else {
-          // 再次確認同階段不重複更換同階法寶
-          const existing = state.equipped[choice.slot];
-          if (existing && existing.stageIdx >= choice.stageIdx) {
-            existing.refine = (existing.refine || 1) + 1;
-            existing.power += Math.floor(6 * mult);
-            state.power += Math.floor(6 * mult);
-            addLog(`🔥 同階法寶無需重複更換，順勢祭煉【${existing.name}】至 +${existing.refine} 重，戰力提升！`);
-            triggerCanvasFx('treasure', '祭煉法寶');
-          } else {
-            state.money -= choice.cost;
-            const newEq = { name: choice.equipName, stageIdx: choice.stageIdx, power: choice.equipPower, refine: 1 };
-            state.equipped[choice.slot] = newEq;
-            state.equipArchive.push({ ...newEq, slot: choice.slot });
-            recalcTotalPower();
-            addLog(`🗡️ 豪擲 ${choice.cost} ${REALMS[state.realmIdx].currency}購得【${newEq.name}】並裝備於${EQUIP_SLOTS[choice.slot]}！`);
-            triggerCanvasFx('treasure', newEq.name);
-          }
+          const gain = Math.floor(28 * mult);
+          gainMana(gain);
+          addLog(`🏪 造訪仙市見【${choice.equipName}】惜靈石不足，轉而靜坐悟道 +${gain}。`);
+          triggerCanvasFx('cultivate', `仙市觀寶 +${gain}`);
         }
       } else if (choice.type === 'refine') {
         const eq = state.equipped[choice.slot];
         if (eq) {
-          eq.refine = (eq.refine || 1) + 1;
-          eq.power += Math.floor(8 * mult);
-          recalcTotalPower();
-          addLog(`🔥 專心祭煉本命【${eq.name}】（第 ${eq.refine} 重禁制），綜合戰力大幅精進！`);
+          eq.refine = (eq.refine || 0) + 1;
+          addLog(`🔥 祭煉【${eq.name}】至 +${eq.refine} 重禁制，神兵鋒芒更盛！`);
           triggerCanvasFx('treasure', `祭煉 +${eq.refine}`);
         }
       } else if (choice.type === 'skill') {
-        if (state.money < choice.cost) {
-          const gain = Math.floor(32 * mult * trManaMult);
-          gainMana(gain);
-          addLog(`📖 囊中羞澀暫未購得《${choice.skillName}》，參悟殘碑獲修為 +${gain}。`);
-          triggerCanvasFx('cultivate', `+${gain} 修為`);
-        } else {
+        if (state.money >= choice.cost) {
           state.money -= choice.cost;
           const curSk = state.equippedSkills[choice.slot];
           if (curSk && curSk.name === choice.skillName) {
             curSk.level = Math.min(10, (curSk.level || 1) + 1);
-            curSk.power += Math.floor(8 * mult);
-            addLog(`📜 再次參悟《${curSk.name}》，熟練度精進至 Lv.${curSk.level}！`);
+            addLog(`🏛️ 深入參悟《${choice.skillName}》，熟練度提升至 Lv.${curSk.level}！`);
           } else {
-            const newSk = { name: choice.skillName, level: 1, power: choice.skillPower };
-            state.equippedSkills[choice.slot] = newSk;
-            if (!state.skillArchive.some(s => s.name === newSk.name)) {
-              state.skillArchive.push({ ...newSk, slot: choice.slot });
-            }
-            addLog(`📜 耗費 ${choice.cost} ${REALMS[state.realmIdx].currency}悟得《${newSk.name}》，列為${SKILL_SLOTS[choice.slot]}！`);
+            state.equippedSkills[choice.slot] = {
+              name: choice.skillName,
+              power: choice.skillPower,
+              level: 1
+            };
+            addLog(`🏛️ 參悟古修遺府傳承，習得《${choice.skillName}》（${SKILL_SLOTS[choice.slot]}）！`);
           }
-          recalcTotalPower();
-          triggerCanvasFx('cultivate', `悟道《${choice.skillName}》`);
+          triggerCanvasFx('cultivate', `悟道：《${choice.skillName}》`);
+        } else {
+          state.insight += 1;
+          gainMana(Math.floor(26 * mult));
+          addLog(`🏛️ 觀摩古修石碑，悟性 +1！`);
+          triggerCanvasFx('cultivate', `悟性 +1`);
         }
       } else if (choice.type === 'battle') {
-        handleBattleAndNemesis(mult, trMoneyMult);
+        const lootMoney = Math.floor((65 + state.luck * 6) * mult);
+        const lootMana = Math.floor((32 + state.root * 3) * mult);
+        state.money += lootMoney;
+        gainMana(lootMana);
+
+        // 遭遇宿敵
+        const tpl = NEMESIS_POOL[Math.floor(Math.random() * NEMESIS_POOL.length)];
+        let nem = state.nemeses.find(n => n.name === tpl.name);
+        if (!nem) {
+          nem = {
+            name: tpl.name,
+            origin: tpl.origin,
+            firstStage: STAGES[state.stageIdx],
+            clashes: 1,
+            status: '激戰鎮壓・結下死仇'
+          };
+          state.nemeses.push(nem);
+          addLog(`⚔️ 秘境奪寶激戰【${nem.name}】（${nem.origin}），將其擊退結下宿敵因果！奪得靈石 +${lootMoney}、修為 +${lootMana}。`);
+        } else {
+          nem.clashes += 1;
+          if (nem.clashes >= 3) {
+            nem.status = `第 ${nem.clashes} 次交鋒・宿命斬滅`;
+            addLog(`⚔️ 再遇宿敵【${nem.name}】（第 ${nem.clashes} 次交手），祭出本命神通將其徹底斬滅！`);
+          } else {
+            nem.status = `交鋒 ${nem.clashes} 次・道心受挫敗走`;
+            addLog(`⚔️ 宿敵【${nem.name}】尋仇而來，第 ${nem.clashes} 次交鋒再度將其重創擊退！`);
+          }
+        }
+        triggerCanvasFx('battle', `激戰：${tpl.name}`);
       } else if (choice.type === 'bounty') {
         const artMeta = EIGHT_ARTS_META[state.primaryArt];
-        const earn = Math.floor((artMeta.basePrice * 1.4 + state.comprehension * 3) * mult * artMult * trMoneyMult);
+        const earn = Math.floor(getCraftUnitPrice(state.primaryArt) * (1.2 + state.artLevel * 0.2));
         state.money += earn;
-        state.arts[state.primaryArt] = (state.arts[state.primaryArt] || 1) + 1;
-        addLog(`💰 施展【${artMeta.name}】完成宗門百藝懸賞，賺得 ${earn} ${REALMS[state.realmIdx].currency}，${artMeta.name}造詣升至 Lv.${state.arts[state.primaryArt]}！`);
-        triggerCanvasFx('pill', `+${earn} 靈石`);
-      } else if (choice.type === 'nurture') {
-        const boost = 1 + Math.floor(state.comprehension / 15);
-        state.companions.forEach(c => c.totalLevel = Math.min(150, c.totalLevel + boost));
-        state.disciples.forEach(d => d.totalLevel = Math.min(150, d.totalLevel + boost));
-        addLog(`💞 開壇講道指點道侶與門下弟子，眾人境界皆精進 +${boost} 層！`);
-        triggerCanvasFx('dual', `眾人 +${boost} 層`);
+        state.artLevel = Math.min(15, state.artLevel + (Math.random() < 0.25 ? 1 : 0));
+        gainMana(Math.floor(22 * mult));
+        addLog(`💰 施展主修【${artMeta.name}】完成宗門百藝懸賞，獲賞靈石 +${earn}！`);
+        triggerCanvasFx('treasure', `懸賞 +${earn}`);
       }
 
-      advanceOneSeason();
+      advanceSeasonMilestones();
+      generateSeasonChoices();
+      recalcTotalPower();
+      renderAll();
     }
 
-    function handleBattleAndNemesis(mult, trMoneyMult) {
-      const nemTemplate = NEMESIS_POOL[Math.floor(Math.random() * NEMESIS_POOL.length)];
-      let nem = state.nemeses.find(n => n.name === nemTemplate.name);
-      const lootMoney = Math.floor((65 + Math.random() * 55) * mult * trMoneyMult);
-      const gainPow = Math.max(2, Math.floor(3 * mult));
+    // ==================== 5. 每季時間流轉與週期里程碑 ====================
+    function advanceSeasonMilestones() {
+      state.turn += 1;
+      if (state.turn % 4 === 0) state.age += 1;
 
-      state.money += lootMoney;
-      state.power += gainPow;
-
-      if (!nem) {
-        nem = {
-          name: nemTemplate.name,
-          origin: nemTemplate.origin,
-          meetStage: STAGES[state.stageIdx],
-          battles: 1,
-          status: '結下死仇・遁走療傷'
-        };
-        state.nemeses.push(nem);
-        addLog(`⚔️ 秘境奪寶時與【${nem.name}】（${nem.origin}）大戰三百回合，奪得 ${lootMoney} ${REALMS[state.realmIdx].currency}，雙方就此結下因果宿仇！`);
-        triggerCanvasFx('battle', `結仇：${nem.name}`);
-      } else {
-        nem.battles += 1;
-        if (nem.battles >= 3) {
-          nem.status = `第 ${nem.battles} 戰・於${STAGES[state.stageIdx]}境宿命斬滅`;
-          addLog(`⚡ 宿敵相見分外眼紅！第 ${nem.battles} 度交鋒，你祭出本命神通將【${nem.name}】徹底斬滅，奪得戰利品 ${lootMoney} ${REALMS[state.realmIdx].currency}！`);
-          triggerCanvasFx('battle', `斬滅宿敵！`);
-        } else {
-          nem.status = `交鋒 ${nem.battles} 次・道心受創敗走`;
-          addLog(`⚔️ 再度遭遇宿敵【${nem.name}】，一番激戰將其重創擊退，戰力 +${gainPow}、繳獲 ${lootMoney} ${REALMS[state.realmIdx].currency}！`);
-          triggerCanvasFx('battle', `擊退宿敵！`);
-        }
-      }
-    }
-
-    // ==================== 推進一季與週期里程碑 (30/40/50/120回合) ====================
-    function advanceOneSeason() {
-      if (!state) return;
-
-      // 1. 道侶與弟子每季自動回饋靈石與修為到主角身上
+      // 道侶 (1~3位) 與弟子 (2~10位) 每季自動反哺靈石與修為
       let feedbackMoney = 0;
       let feedbackMana = 0;
-      const mult = Math.pow(2.1, state.stageIdx);
-
       state.companions.forEach(c => {
-        feedbackMoney += Math.floor((8 + c.totalLevel * 1.8) * mult);
-        feedbackMana += Math.floor((12 + c.totalLevel * 2.5) * mult);
+        const sIdx = Math.floor((c.totalLevel - 1) / 10);
+        feedbackMoney += Math.floor(15 * Math.pow(1.8, sIdx));
+        feedbackMana += Math.floor(10 * Math.pow(1.9, sIdx));
       });
       state.disciples.forEach(d => {
-        feedbackMoney += Math.floor((5 + d.totalLevel * 1.2) * mult);
-        feedbackMana += Math.floor((7 + d.totalLevel * 1.6) * mult);
+        const sIdx = Math.floor((d.totalLevel - 1) / 10);
+        feedbackMoney += Math.floor(8 * Math.pow(1.7, sIdx));
+        feedbackMana += Math.floor(6 * Math.pow(1.8, sIdx));
       });
-
       if (feedbackMoney > 0 || feedbackMana > 0) {
         state.money += feedbackMoney;
         gainMana(feedbackMana);
         triggerFeedbackStreamFx(feedbackMoney, feedbackMana);
       }
 
-      // 2. 光陰流轉
-      state.turn += 1;
-      if ((state.turn - 1) % 4 === 0) {
-        state.age += 1;
+      // 隨機遊歷有機率自動結緣道侶（最多3位）或招收弟子（最多10位）
+      if (state.turn % 35 === 0 && state.companions.length < 3 && Math.random() < 0.55) {
+        marryNewCompanion();
+      }
+      if (state.turn % 25 === 0 && state.disciples.length < 10 && Math.random() < 0.65) {
+        recruitDisciple();
       }
 
-      // 3. 週期里程碑觸發
-      const t = state.turn;
-
-      // 【每 30 回合】把全部的錢換成靈丹交給道侶與弟子提升等級
-      if (t % 30 === 0) {
-        const pillUnitCost = Math.max(15, Math.floor(25 * Math.pow(2.2, state.stageIdx)));
-        const boughtPills = Math.floor(state.money / pillUnitCost);
-        if (boughtPills > 0) {
-          const spent = boughtPills * pillUnitCost;
-          state.money -= spent;
-          const targets = [...state.companions, ...state.disciples];
-          if (targets.length > 0) {
-            const perGain = Math.max(1, Math.floor(boughtPills / targets.length));
-            const extra = boughtPills % targets.length;
-            targets.forEach((person, i) => {
-              const addLv = perGain + (i < extra ? 1 : 0);
-              person.totalLevel = Math.min(150, person.totalLevel + addLv);
-            });
-            addLog(`💊 【第 ${t} 回合・全資賜丹】傾盡全部 ${spent} ${REALMS[state.realmIdx].currency}換購 ${boughtPills} 枚培元靈丹，全數賜予道侶與弟子，眾人修為大幅躍升！`);
-            triggerCanvasFx('pill', `全資換 ${boughtPills} 丹賜予！`);
-          }
+      // 每 30 回合：把全部的錢換成靈丹交給道侶與弟子提升等級
+      if (state.turn % 30 === 0 && state.money > 0) {
+        const spent = state.money;
+        const pillPrice = Math.max(10, Math.floor(20 * Math.pow(1.6, state.stageIdx)));
+        const boughtPills = Math.max(1, Math.floor(spent / pillPrice));
+        state.money = 0;
+        const targets = [...state.companions, ...state.disciples];
+        if (targets.length > 0) {
+          const lvGain = Math.max(1, Math.min(8, Math.ceil(boughtPills / targets.length)));
+          targets.forEach(t => {
+            t.totalLevel = Math.min(150, t.totalLevel + lvGain);
+          });
+          addLog(`💊 【第 ${state.turn} 季・全資賜丹】耗盡全部 ${spent} 靈石兌換 ${boughtPills} 顆培元靈丹，全數分賜道侶與弟子，眾人境界齊升 +${lvGain} 層！`);
+          triggerCanvasFx('pill', `全資換丹賜予 (+${lvGain}層)`);
         }
       }
 
-      // 【每 40 回合】與道侶雙修一次
-      if (t % 40 === 0 && state.companions.length > 0) {
-        const dualMana = Math.floor(getMaxMana() * 0.25);
-        gainMana(dualMana);
-        state.comprehension += 1;
+      // 每 40 回合：與道侶雙修一次
+      if (state.turn % 40 === 0 && state.companions.length > 0) {
         state.companions.forEach(c => {
           c.totalLevel = Math.min(150, c.totalLevel + 2);
           c.affinity = Math.min(100, (c.affinity || 80) + 5);
         });
-        addLog(`💞 【第 ${t} 回合・陰陽雙修】與道侶共參造化雙修，道侶境界 +2 層，你獲修為 +${dualMana}、悟性 +1！`);
-        triggerCanvasFx('dual', '陰陽雙修・道心共鳴');
+        const dualMana = Math.floor(45 * Math.pow(2.3, state.stageIdx));
+        gainMana(dualMana);
+        addLog(`💞 【第 ${state.turn} 季・陰陽雙修】與 ${state.companions.length} 位道侶共參雙修大法，道侶皆升 2 層，自身修為精進 +${dualMana}！`);
+        triggerCanvasFx('dual', `與道侶雙修 +${dualMana}`);
       }
 
-      // 【每 50 回合】關心一次弟子修為 + 更新一次功法
-      if (t % 50 === 0) {
+      // 每 50 回合：關心一次弟子修為 + 更新一次功法
+      if (state.turn % 50 === 0) {
         if (state.disciples.length > 0) {
-          state.disciples.forEach(d => d.totalLevel = Math.min(150, d.totalLevel + 2));
-          addLog(`🎓 【第 ${t} 回合・師徒傳道】親自關心指點全體 ${state.disciples.length} 位門下弟子，弟子境界皆提升 +2 層！`);
+          state.disciples.forEach(d => {
+            d.totalLevel = Math.min(150, d.totalLevel + 2);
+          });
+          addLog(`🎓 【第 ${state.turn} 季・師尊傳道】悉心關心並指點門下 ${state.disciples.length} 位弟子修為，全體弟子境界提升 +2 層！`);
         }
-        // 更新一次功法
         const sSlotKeys = Object.keys(SKILL_SLOTS);
-        const emptySlot = sSlotKeys.find(k => !state.equippedSkills[k]) || sSlotKeys[(t / 50) % sSlotKeys.length];
+        const emptySlot = sSlotKeys.find(k => !state.equippedSkills[k]) || sSlotKeys[(state.turn / 50) % sSlotKeys.length | 0];
         const skPool = SKILL_NAMES_BY_SLOT[emptySlot];
-        const skName = skPool[Math.min(skPool.length - 1, Math.floor(state.stageIdx / 2))];
-        const newSk = { name: skName, level: 2, power: Math.floor(20 * Math.pow(2.3, state.stageIdx)) };
-        state.equippedSkills[emptySlot] = newSk;
-        if (!state.skillArchive.some(s => s.name === newSk.name)) {
-          state.skillArchive.push({ ...newSk, slot: emptySlot });
-        }
-        recalcTotalPower();
-        addLog(`📜 【第 ${t} 回合・道法更新】靈台清明，領悟並更新【${SKILL_SLOTS[emptySlot]}】《${newSk.name}》！`);
-        triggerCanvasFx('cultivate', `更新功法：《${newSk.name}》`);
+        const newSkName = skPool[Math.min(skPool.length - 1, Math.floor(state.stageIdx / 2.2))];
+        state.equippedSkills[emptySlot] = {
+          name: newSkName,
+          power: Math.floor(20 * Math.pow(2.4, state.stageIdx)),
+          level: 1
+        };
+        addLog(`📘 【第 ${state.turn} 季・功法革新】演武頓悟，更新【${SKILL_SLOTS[emptySlot]}】為《${newSkName}》！`);
+        triggerCanvasFx('cultivate', `傳道弟子＆新功法`);
       }
 
-      // 【每 120 回合】更新一次裝備（遵守同階不重複換裝）
-      if (t % 120 === 0) {
+      // 每 120 回合：更新一次裝備（同階法寶不重複更換）
+      if (state.turn % 120 === 0) {
         const slotKeys = Object.keys(EQUIP_SLOTS);
-        let updated = false;
-        for (const sk of slotKeys) {
-          const cur = state.equipped[sk];
-          if (!cur || cur.stageIdx < state.stageIdx) {
-            const eqPool = EQUIP_NAMES_BY_SLOT[sk];
-            const eqName = `${STAGES[state.stageIdx]}階・${eqPool[state.stageIdx % eqPool.length]}`;
-            const newEq = { name: eqName, stageIdx: state.stageIdx, power: Math.floor(18 * Math.pow(2.3, state.stageIdx)), refine: 1 };
-            state.equipped[sk] = newEq;
-            state.equipArchive.push({ ...newEq, slot: sk });
-            recalcTotalPower();
-            addLog(`🗡️ 【第 ${t} 回合・神兵更迭】機緣天降，為【${EQUIP_SLOTS[sk]}】換上全新高階神兵【${newEq.name}】！`);
-            triggerCanvasFx('treasure', `更新裝備：${newEq.name}`);
-            updated = true;
-            break;
-          }
-        }
-        if (!updated) {
-          const w = state.equipped.weapon;
-          if (w) {
-            w.refine = (w.refine || 1) + 2;
-            w.power += Math.floor(10 * Math.pow(2.2, state.stageIdx));
-            recalcTotalPower();
-            addLog(`🔥 【第 ${t} 回合・本命淬鋒】各槽位同階神兵已臻完美，將【${w.name}】祭煉至 +${w.refine} 重！`);
+        const upgradeableSlot = slotKeys.find(k => !state.equipped[k] || state.equipped[k].stageIdx < state.stageIdx);
+        if (upgradeableSlot) {
+          const eqPool = EQUIP_NAMES_BY_SLOT[upgradeableSlot];
+          const eqName = `${STAGES[state.stageIdx]}階・${eqPool[state.stageIdx % eqPool.length]}`;
+          state.equipped[upgradeableSlot] = {
+            name: eqName,
+            stageIdx: state.stageIdx,
+            power: Math.floor(18 * Math.pow(2.4, state.stageIdx)),
+            refine: 0
+          };
+          addLog(`🛡️ 【第 ${state.turn} 季・神兵更迭】煉製並換裝新法寶【${eqName}】（${EQUIP_SLOTS[upgradeableSlot]}）！`);
+          triggerCanvasFx('treasure', `百年更新裝備：${eqName}`);
+        } else {
+          const target = slotKeys[0];
+          if (state.equipped[target]) {
+            state.equipped[target].refine = (state.equipped[target].refine || 0) + 2;
+            addLog(`🔥 【第 ${state.turn} 季・神兵祭煉】同階法寶已達巔峰不再重複換裝，將【${state.equipped[target].name}】祭煉 +2 重！`);
           }
         }
       }
 
-      // 4. 壽元檢查
-      if (state.age >= state.maxAge) {
-        toggleAutoPlay(true);
-        addLog(`🕯️ 歲月無情，壽元已盡（享年 ${state.age} 歲）。可開啟天道存檔或轉世重修！`);
-        showToast('壽元已盡！可點擊「重開仙途」或讀取天道存檔。', 'warn');
+      // 若已修至第 10 層圓滿且在自動推演中，自動執行渡劫突破
+      if (state.subLayer >= 10 && state.mana >= getMaxMana() && state.stageIdx < STAGES.length - 1) {
+        triggerManualBreakthrough();
       }
-
-      generateSeasonChoices();
-      renderAll();
-    }
-
-    // ==================== 修為增長與大階層突破 ====================
-    function gainMana(amount) {
-      if (!state || amount <= 0) return;
-      state.mana += amount;
-
-      // 同大階層第 1~10 層自動連續晉升
-      while (state.subLayer < 10 && state.mana >= getMaxMana()) {
-        state.mana -= getMaxMana();
-        state.subLayer += 1;
-        state.power += Math.floor(6 * Math.pow(2.1, state.stageIdx));
-        addLog(`✨ 修為水到渠成，晉升至【${getDisplayStageName()}】！`);
-      }
-
-      if (state.subLayer >= 10 && state.mana > getMaxMana()) {
-        state.mana = getMaxMana();
+      // 若已達飛昇界域門檻且在自動推演中，自動飛昇
+      if (state.realmIdx < REALMS.length - 1 && state.stageIdx >= REALMS[state.realmIdx].minStageToLeave) {
+        ascendRealm();
       }
     }
 
-    function triggerManualBreakthrough() {
-      if (!state) return;
-      if (state.subLayer < 10 || state.mana < getMaxMana()) {
-        showToast('尚未修煉至本階第 10 層圓滿！', 'warn');
-        return;
-      }
-      if (state.stageIdx >= STAGES.length - 1) return;
-
-      state.mana = 0;
-      state.subLayer = 1;
-      state.stageIdx += 1;
-      state.maxAge += 60 + state.stageIdx * 35;
-      state.power += Math.floor(25 * Math.pow(2.3, state.stageIdx));
-      recalcTotalPower();
-
-      // 只有跨入新的大階層時才自動存檔
-      saveAutoSlot();
-
-      addLog(`⚡⚡ 【紫霄神雷渡劫】轟隆一聲道音震響，成功突破大階層，踏入【${getDisplayStageName()}】！壽元大增至 ${state.maxAge} 歲（天道自動存檔已更新）。`);
-      triggerCanvasFx('breakthrough', `渡劫成功・${STAGES[state.stageIdx]}！`);
-
-      // 若達到合道境，立即停止自動推演並停留在總結畫面
-      if (state.stageIdx >= STAGES.length - 1) {
-        toggleAutoPlay(true);
-        document.getElementById('btn-view-summary').classList.remove('hidden');
-        openDaoSummaryModal();
-      }
-
-      renderAll();
-    }
-
-    // ==================== 跨界飛昇（化神才能離開下界） ====================
-    function ascendRealm() {
-      if (!state) return;
-      const curRealm = REALMS[state.realmIdx];
-      if (state.realmIdx >= REALMS.length - 1) return;
-      if (state.stageIdx < curRealm.minStageToLeave) {
-        showToast(`修為不足！需達到【${STAGES[curRealm.minStageToLeave]}】方能撕裂界壁飛昇！`, 'warn');
-        return;
-      }
-
-      state.realmIdx += 1;
-      state.money = Math.max(10, Math.floor(state.money / 10));
-      const newRealm = REALMS[state.realmIdx];
-
-      // 空間風暴檢驗隨身裝備
-      let destroyed = 0;
-      if (!state.physique?.unbreakableAscend) {
-        Object.keys(state.equipped).forEach(k => {
-          if (state.equipped[k] && Math.random() < 0.7) {
-            state.equipped[k] = null;
-            destroyed++;
-          }
-        });
-      }
-      recalcTotalPower();
-
-      addLog(`🌌 【跨界飛昇】撕裂虛空天門，成功飛昇至【${newRealm.name}】！貨幣折算為 ${state.money} ${newRealm.currency}${destroyed > 0 ? `，空間風暴震毀了 ${destroyed} 件凡俗法寶（先天至寶特權永不損毀）` : '，先天至寶與神體護持下裝備毫髮無損'}！`);
-      triggerCanvasFx('breakthrough', `飛昇${newRealm.name}`);
-      renderAll();
-    }
-
-    // ==================== 主修八藝修煉與庫存變現 ====================
     function practicePrimaryArt() {
       if (!state) return;
-      const artKey = state.primaryArt;
-      const meta = EIGHT_ARTS_META[artKey];
-      const cost = 10 + state.stageIdx * 8;
-      if (state.money < cost) {
-        showToast(`靈石不足（需 ${cost}），無法開爐修煉${meta.name}！`, 'warn');
-        return;
-      }
-      state.money -= cost;
-      const lv = state.arts[artKey] || 1;
-      const qty = 1 + Math.floor(lv / 3);
+      const meta = EIGHT_ARTS_META[state.primaryArt];
+      const qty = 1 + Math.floor(state.artLevel / 3);
       state.craftInv[meta.productKey] = (state.craftInv[meta.productKey] || 0) + qty;
-      state.arts[artKey] = lv + 1;
-
-      addLog(`⚒️ 耗費 ${cost} ${REALMS[state.realmIdx].currency}專心修煉【${meta.name}】，煉出 ${qty} 份「${meta.productName}」，技藝升至 Lv.${state.arts[artKey]}！`);
-      triggerCanvasFx('pill', `煉成 ${meta.productName} x${qty}`);
+      addLog(`🛠️ 專心施展【${meta.name}】，煉出「${meta.productName}」x${qty}！`);
       renderAll();
     }
 
-    function sellCraftItem(productKey) {
-      if (!state || !state.craftInv[productKey]) return;
-      const qty = state.craftInv[productKey];
-      const artEntry = Object.values(EIGHT_ARTS_META).find(m => m.productKey === productKey);
-      const unitPrice = Math.floor((artEntry?.basePrice || 50) * Math.pow(2.2, state.stageIdx));
-      const total = qty * unitPrice;
-
-      // 若是培元靈丹且法力未滿，先自用一半衝修為
-      if (productKey === 'pill' && state.mana < getMaxMana() && qty >= 2) {
-        const useQty = Math.ceil(qty / 2);
-        const sellQty = qty - useQty;
-        const manaGain = Math.floor(useQty * 45 * Math.pow(2.3, state.stageIdx));
-        gainMana(manaGain);
-        state.money += sellQty * unitPrice;
-        state.craftInv[productKey] = 0;
-        addLog(`💊 服用 ${useQty} 枚培元靈丹（修為 +${manaGain}），並將其餘 ${sellQty} 枚售出賺得 ${sellQty * unitPrice} ${REALMS[state.realmIdx].currency}！`);
-      } else {
+    function sellAllCraftItems() {
+      if (!state) return;
+      let total = 0;
+      Object.keys(EIGHT_ARTS_META).forEach(k => {
+        const meta = EIGHT_ARTS_META[k];
+        const count = state.craftInv[meta.productKey] || 0;
+        if (count > 0) {
+          total += count * getCraftUnitPrice(k);
+          state.craftInv[meta.productKey] = 0;
+        }
+      });
+      if (total > 0) {
         state.money += total;
-        state.craftInv[productKey] = 0;
-        addLog(`💰 將 ${qty} 份「${artEntry?.productName || productKey}」高價售出，賺得 ${total} ${REALMS[state.realmIdx].currency}！`);
+        addLog(`💰 將百藝庫存全數售出，換得 ${total} ${REALMS[state.realmIdx].currency}！`);
+        renderAll();
+      } else {
+        showToast('目前尚無百藝產出庫存可售！', 'info');
       }
-      renderAll();
     }
 
-    function getSkillStudyCost(sk) {
-      const lv = sk.level || 1;
-      const mult = Math.pow(2.1, state.stageIdx);
-      return {
-        mana: Math.floor(25 * lv * mult),
-        money: Math.floor(30 * lv * mult)
-      };
-    }
-
-    function studySkill(slotKey) {
-      if (!state || !state.equippedSkills[slotKey]) return;
-      const sk = state.equippedSkills[slotKey];
-      if ((sk.level || 1) >= 10) {
-        showToast(`《${sk.name}》已達 Lv.10 返璞歸真圓滿！`, 'info');
-        return;
-      }
-      const cost = getSkillStudyCost(sk);
-      if (state.mana < cost.mana || state.money < cost.money) {
-        showToast(`研習需修為 ${cost.mana} 與靈石 ${cost.money}！`, 'warn');
-        return;
-      }
-      state.mana -= cost.mana;
-      state.money -= cost.money;
-      sk.level = (sk.level || 1) + 1;
-      sk.power += Math.floor(10 * Math.pow(2.2, state.stageIdx));
-      recalcTotalPower();
-      addLog(`📖 潛心研習《${sk.name}》，熟練度突破至 Lv.${sk.level}${sk.level >= 10 ? '（返璞歸真圓滿！）' : ''}！`);
-      renderAll();
-    }
-
-    // ==================== 道侶 (1~3位) 與弟子 (2~10位) 操作 ====================
-    const COMPANION_NAMES = ['洛璃仙子', '鳳九歌', '南宮婉', '雲韻', '慕容雪', '柳如煙'];
-    const DISCIPLE_NAMES = ['韓立', '蕭炎', '石昊', '葉凡', '王林', '白小純', '陳平安', '孟浩', '方源', '紀寧'];
-
-    function addCompanion() {
+    function marryNewCompanion() {
       if (!state) return;
       if (state.companions.length >= 3) {
-        showToast('道侶最多可娶 3 位，已達圓滿！', 'warn');
+        showToast('道侶最多可娶 3 位！', 'warn');
         return;
       }
       const used = state.companions.map(c => c.name);
-      const name = COMPANION_NAMES.find(n => !used.includes(n)) || `仙子・第${state.companions.length + 1}侶`;
+      const name = COMPANION_NAMES.find(n => !used.includes(n)) || `仙子・${state.companions.length + 1}`;
       const initLv = Math.max(1, state.stageIdx * 10 + 1);
-      state.companions.push({ name, title: '雙修道侶', totalLevel: initLv, affinity: 85 });
-      addLog(`💞 紅鸞星動！與【${name}】結為雙修道侶（目前共 ${state.companions.length} 位道侶）！`);
+      const femalePool = Q_CHIBI_50_STYLES.filter(s => ['long', 'fox'].includes(s.hairType));
+      const pickedChibi = femalePool[Math.floor(Math.random() * femalePool.length)] || getRandomChibiStyle();
+      state.companions.push({ name, title: '雙修道侶', totalLevel: initLv, affinity: 85, chibi: pickedChibi });
+      addLog(`💞 紅鸞星動！與【${name}】（${pickedChibi.name}）結為雙修道侶（目前共 ${state.companions.length} 位道侶）！`);
       triggerCanvasFx('dual', `迎娶道侶：${name}`);
       renderAll();
     }
@@ -1345,25 +1214,19 @@
       const used = state.disciples.map(d => d.name);
       const name = DISCIPLE_NAMES.find(n => !used.includes(n)) || `真傳弟子・${state.disciples.length + 1}`;
       const initLv = Math.max(1, Math.floor((state.stageIdx * 10 + 1) * 0.7));
-      state.disciples.push({ name, totalLevel: initLv });
-      addLog(`🎓 開山收徒！收入天資聰穎的【${name}】為門下弟子（目前共 ${state.disciples.length} 位弟子）！`);
+      const pickedChibi = getRandomChibiStyle();
+      state.disciples.push({ name, totalLevel: initLv, chibi: pickedChibi });
+      addLog(`🎓 開山收徒！收入【${name}】（${pickedChibi.name}）為門下弟子（目前共 ${state.disciples.length} 位弟子）！`);
       renderAll();
     }
 
-    function recalcTotalPower() {
-      if (!state) return;
-      let sum = 15 + (state.bg?.power || 0) + (state.physique?.power || 0) + (state.root?.power || 0);
-      sum += state.stageIdx * 45 + state.subLayer * 5;
-      Object.values(state.equipped).forEach(eq => { if (eq) sum += eq.power || 0; });
-      Object.values(state.equippedSkills).forEach(sk => { if (sk) sum += (sk.power || 0) + ((sk.level || 1) - 1) * 6; });
-      const pctMult = 1 + (state.treasure?.powerPct || 0) / 100;
-      state.power = Math.floor(sum * pctMult);
-    }
+    // ==================== 6. 自動推演（1分鐘120回合 / 500ms一季・當季因果抉擇自動不斷五選一） ====================
+    let autoPlayTimer = null;
+    let lastAutoChosenIdx = -1;
 
-    // ==================== 自動推演 (1分鐘120回合 / 0.5秒1季) ====================
-    window.toggleAutoPlay = function toggleAutoPlay(forceStop = false, forceStart = false) {
+    function toggleAutoPlay(forceStop = false) {
       const btn = document.getElementById('btn-auto-play');
-      if (forceStop || (!forceStart && autoPlayTimer)) {
+      if (forceStop || autoPlayTimer) {
         if (autoPlayTimer) {
           clearInterval(autoPlayTimer);
           autoPlayTimer = null;
@@ -1375,41 +1238,31 @@
         }
         return;
       }
-
       if (!state) return;
       if (state.stageIdx >= STAGES.length - 1) {
         openDaoSummaryModal();
         showToast('已登頂合道境，定格於太初大道總結畫面！', 'info');
         return;
       }
-
-      if (autoPlayTimer) {
-        clearInterval(autoPlayTimer);
-        autoPlayTimer = null;
-      }
-
       if (btn) {
-        btn.innerHTML = '⏸️ 暫停推演 (1分鐘120回合)';
+        btn.innerHTML = '⏸️ 暫停推演 (0.5秒/季)';
         btn.classList.remove('bg-amber-500/20', 'border-amber-400/50', 'text-amber-200');
         btn.classList.add('bg-rose-600/30', 'border-rose-400', 'text-rose-200');
       }
-      showToast('已自動啟動因果抉擇推演：1 分鐘 120 回合（每 0.5 秒推進一季）！', 'info');
-
       autoPlayTimer = setInterval(() => {
-        if (!state || state.lifespan <= 0 || state.stageIdx >= STAGES.length - 1) {
-          window.toggleAutoPlay(true);
+        if (!state || state.stageIdx >= STAGES.length - 1) {
+          toggleAutoPlay(true);
           return;
         }
-        const modals = ['creation-modal', 'save-modal', 'archive-modal', 'dao-summary-modal'];
+        const modals = ['creation-modal', 'dao-summary-modal'];
         const hasOpenModal = modals.some(id => {
           const el = document.getElementById(id);
           return el && !el.classList.contains('hidden');
         });
         if (hasOpenModal) return;
-
         runAutoTurnStep();
       }, 500);
-    };
+    }
 
     function runAutoTurnStep() {
       if (!state) return;
@@ -1420,451 +1273,220 @@
         return;
       }
 
-      // 2. 若已達化神/大乘飛昇門檻則自動飛昇新界域
+      // 2. 若已達化神/人仙飛昇門檻則自動飛昇新界域
       if (state.realmIdx < REALMS.length - 1 && state.stageIdx >= REALMS[state.realmIdx].minStageToLeave) {
         ascendRealm();
         return;
       }
 
-      // 3. 將主修八藝庫存變現賺錢
-      const primaryCraftKey = EIGHT_ARTS_META[state.primaryArt]?.productKey;
-      if (primaryCraftKey && (state.craftInv[primaryCraftKey] || 0) > 0) {
-        sellCraftItem(primaryCraftKey);
+      // 3. 當季因果抉擇：不斷五選一（每次自動從 5 個選項中挑選一項執行並刷新下一季！）
+      const totalChoices = state.currentChoices.length || 5;
+      let pickedIdx = Math.floor(Math.random() * totalChoices);
+      const affordableUpgradeIdx = state.currentChoices.findIndex(
+        c => (c.type === 'equip' || c.type === 'skill') && state.money >= (c.cost || 0)
+      );
+      if (affordableUpgradeIdx !== -1 && Math.random() < 0.65) {
+        pickedIdx = affordableUpgradeIdx;
       }
-
-      // 4. 若有未圓滿功法且修為/靈石足夠，優先研習升級至 Lv.10
-      for (const slotKey of Object.keys(state.equippedSkills)) {
-        const sk = state.equippedSkills[slotKey];
-        if (sk && (sk.level || 1) < 10) {
-          const cost = getSkillStudyCost(sk);
-          if (state.mana >= cost.mana && state.money >= cost.money) {
-            studySkill(slotKey);
-            break;
-          }
-        }
-      }
-
-      // 5. 修為不足或功法未達圓滿時，優先修煉主修八藝賺錢
-      const hasUnmaxedSkill = Object.values(state.equippedSkills).some(sk => sk && (sk.level || 1) < 10);
-      const needsCultivation = state.mana < getMaxMana();
-      if ((needsCultivation || hasUnmaxedSkill) && state.money >= (10 + state.stageIdx * 8)) {
-        practicePrimaryArt();
-        if (primaryCraftKey && (state.craftInv[primaryCraftKey] || 0) > 0) {
-          sellCraftItem(primaryCraftKey);
-        }
-        return;
-      }
-
-      // 6. 從當季因果抉擇中挑選最佳項目
-      let bestIdx = 0;
-      for (let i = 0; i < state.currentChoices.length; i++) {
-        const c = state.currentChoices[i];
-        if ((c.type === 'skill' || c.type === 'equip') && state.money >= (c.cost || 0)) {
-          bestIdx = i;
-          break;
-        }
-        if (c.type === 'battle' && i > bestIdx) {
-          bestIdx = i;
-        }
-      }
-      executeSeasonChoice(bestIdx);
+      lastAutoChosenIdx = pickedIdx;
+      executeSeasonChoice(pickedIdx);
     }
 
-    // ==================== 合道總結天書 (含一生宿敵名錄) ====================
+    // ==================== 7. 總結視窗與一生宿敵名錄 ====================
     function openDaoSummaryModal() {
       if (!state) return;
-      const modal = document.getElementById('dao-summary-modal');
-      document.getElementById('summary-subtitle').textContent =
-        `${state.daoName}（第 ${state.reincarnation} 世）｜ 歷經 ${state.turn} 季春秋・登臨【${getDisplayStageName()}】`;
-
       const nemesisHtml = state.nemeses.length === 0
-        ? `<p class="text-slate-400">此世道心澄明、以德服人，未曾結下死仇宿敵。</p>`
-        : `<div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            ${state.nemeses.map(n => `
-              <div class="rounded-xl bg-rose-950/30 border border-rose-500/30 p-2.5">
-                <div class="font-bold text-rose-200">⚔️ ${n.name} <span class="text-[11px] text-rose-400">(${n.origin})</span></div>
-                <div class="text-[11px] text-slate-300 mt-0.5">結怨於【${n.meetStage}】・交鋒 ${n.battles} 次</div>
-                <div class="text-[11px] text-amber-300 mt-0.5">結局：${n.status}</div>
+        ? `<div class="p-3 rounded-xl bg-slate-950/70 border border-slate-800 text-slate-400 text-xs">此生仙途順遂，尚未結下宿敵因果。</div>`
+        : state.nemeses.map((n, i) => `
+            <div class="p-3 rounded-xl bg-rose-950/25 border border-rose-500/30 flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <span class="font-serif-tc font-bold text-rose-300">${i + 1}. ${n.name}</span>
+                <span class="text-[11px] px-2 py-0.5 rounded bg-slate-900 text-slate-300 ml-2">${n.origin}</span>
+                <div class="text-xs text-slate-400 mt-1">結怨境界：${n.firstStage}境｜累計交鋒：${n.clashes} 次</div>
               </div>
-            `).join('')}
-          </div>`;
+              <span class="px-2.5 py-1 rounded-lg bg-rose-500/20 border border-rose-400/40 text-rose-200 text-xs font-semibold">
+                ${n.status}
+              </span>
+            </div>
+          `).join('');
 
-      const artsHtml = Object.entries(EIGHT_ARTS_META).map(([k, m]) =>
-        `<span class="px-2 py-1 rounded-lg bg-slate-800 border border-slate-700 text-slate-200">${m.name} Lv.${state.arts[k] || 1}</span>`
-      ).join('');
-
-      const equipsHtml = Object.entries(EQUIP_SLOTS).map(([k, label]) => {
-        const eq = state.equipped[k];
-        return `<div class="px-2.5 py-1.5 rounded-lg bg-slate-950/70 border border-slate-800">
-          <span class="text-slate-400">${label}：</span>
-          <span class="text-amber-200 font-semibold">${eq ? `${eq.name} (+${eq.refine})` : '無'}</span>
-        </div>`;
-      }).join('');
-
-      document.getElementById('summary-content').innerHTML = `
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center">
-          <div class="rounded-2xl bg-slate-950/80 border border-amber-500/30 p-3">
-            <div class="text-slate-400 text-[11px]">最終境界</div>
-            <div class="font-serif-tc font-bold text-amber-300 mt-1">${getDisplayStageName()}</div>
+      document.getElementById('dao-summary-content').innerHTML = `
+        <div class="p-4 rounded-2xl bg-slate-950/80 border border-amber-500/30 grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
+          <div>
+            <div class="text-xs text-slate-400">道號</div>
+            <div class="font-serif-tc font-bold text-amber-300 text-base mt-0.5">${state.daoName}</div>
           </div>
-          <div class="rounded-2xl bg-slate-950/80 border border-amber-500/30 p-3">
-            <div class="text-slate-400 text-[11px]">巔峰戰力</div>
-            <div class="font-bold text-rose-300 text-base mt-1">${state.power.toLocaleString()}</div>
+          <div>
+            <div class="text-xs text-slate-400">最終境界</div>
+            <div class="font-serif-tc font-bold text-emerald-300 text-base mt-0.5">${STAGES[state.stageIdx]} 第 ${state.subLayer} 層</div>
           </div>
-          <div class="rounded-2xl bg-slate-950/80 border border-amber-500/30 p-3">
-            <div class="text-slate-400 text-[11px]">先天悟性</div>
-            <div class="font-bold text-sky-300 text-base mt-1">${state.comprehension}</div>
+          <div>
+            <div class="text-xs text-slate-400">歷經歲月</div>
+            <div class="font-bold text-sky-300 text-base mt-0.5">${state.turn} 季（${state.age} 歲）</div>
           </div>
-          <div class="rounded-2xl bg-slate-950/80 border border-amber-500/30 p-3">
-            <div class="text-slate-400 text-[11px]">所在界域與財富</div>
-            <div class="font-bold text-emerald-300 mt-1">${state.money.toLocaleString()} ${REALMS[state.realmIdx].currency}</div>
+          <div>
+            <div class="text-xs text-slate-400">巔峰戰力</div>
+            <div class="font-bold text-rose-300 text-base mt-0.5">${state.power.toLocaleString()}</div>
           </div>
         </div>
 
-        <div class="rounded-2xl bg-slate-950/70 border border-slate-800 p-3.5">
-          <h4 class="font-serif-tc font-bold text-amber-300 mb-1.5">☯️ 命盤根基</h4>
-          <p class="text-slate-300">出身背景：${state.bg.name} ｜ 先天至寶：${state.treasure.name} ｜ 先天體質：${state.physique.name} ｜ 先天靈根：${state.root.name}</p>
+        <div>
+          <h3 class="font-serif-tc text-base font-bold text-rose-300 mb-2">⚔️ 一生宿敵名錄（因果糾纏共 ${state.nemeses.length} 位）</h3>
+          <div class="space-y-2">${nemesisHtml}</div>
         </div>
 
-        <div class="rounded-2xl bg-slate-950/70 border border-rose-500/30 p-3.5">
-          <h4 class="font-serif-tc font-bold text-rose-300 mb-2">⚔️ 一生宿敵名錄（共 ${state.nemeses.length} 位）</h4>
-          ${nemesisHtml}
-        </div>
-
-        <div class="rounded-2xl bg-slate-950/70 border border-slate-800 p-3.5">
-          <h4 class="font-serif-tc font-bold text-amber-300 mb-2">🗡️ 護道神兵法寶</h4>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">${equipsHtml}</div>
-        </div>
-
-        <div class="rounded-2xl bg-slate-950/70 border border-slate-800 p-3.5">
-          <h4 class="font-serif-tc font-bold text-emerald-300 mb-2">🎨 先天八藝造詣</h4>
-          <div class="flex flex-wrap gap-1.5">${artsHtml}</div>
+        <div class="p-3 rounded-2xl bg-slate-950/70 border border-slate-800 text-xs text-slate-300 space-y-1">
+          <div>💞 仙眷道侶（${state.companions.length} 位）：${state.companions.map(c => `${c.name}（${levelToStageText(c.totalLevel)}）`).join('、')}</div>
+          <div>🎓 門下弟子（${state.disciples.length} 位）：${state.disciples.map(d => `${d.name}（${levelToStageText(d.totalLevel)}）`).join('、')}</div>
         </div>
       `;
-
-      modal.classList.remove('hidden');
+      document.getElementById('dao-summary-modal').classList.remove('hidden');
     }
 
-    // ==================== 神兵寶庫與道藏閣 ====================
-    function openArchiveModal(mode) {
-      if (!state) return;
-      const modal = document.getElementById('archive-modal');
-      const title = document.getElementById('archive-modal-title');
-      const body = document.getElementById('archive-modal-body');
-
-      if (mode === 'equip') {
-        title.textContent = '🏛️ 神兵寶庫（自由換裝・支援本命法寶二）';
-        body.innerHTML = state.equipArchive.map((item, idx) => `
-          <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-950/80 border border-slate-800">
-            <div>
-              <div class="font-bold text-amber-200">${item.name} (+${item.refine || 1})</div>
-              <div class="text-slate-400">原屬：${EQUIP_SLOTS[item.slot]} ｜ 戰力 +${item.power}</div>
-            </div>
-            <div class="flex items-center gap-1.5">
-              <button onclick="equipFromArchive(${idx}, '${item.slot}')" class="px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/40 text-amber-200">
-                換入原槽
-              </button>
-              <button onclick="equipFromArchive(${idx}, 'treasure2')" class="px-2.5 py-1 rounded-lg bg-purple-500/20 hover:bg-purple-500/35 border border-purple-400/40 text-purple-200">
-                🔄 換入本命(二)
-              </button>
-            </div>
-          </div>
-        `).join('');
-      } else {
-        title.textContent = '📚 道藏閣（已習道法切換）';
-        body.innerHTML = state.skillArchive.map((sk, idx) => `
-          <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-950/80 border border-slate-800">
-            <div>
-              <div class="font-bold text-sky-200">《${sk.name}》 Lv.${sk.level || 1}</div>
-              <div class="text-slate-400">類別：${SKILL_SLOTS[sk.slot]} ｜ 基礎威能 +${sk.power}</div>
-            </div>
-            <button onclick="equipSkillFromArchive(${idx})" class="px-2.5 py-1 rounded-lg bg-sky-500/20 hover:bg-sky-500/35 border border-sky-400/40 text-sky-200">
-              運轉此法
-            </button>
-          </div>
-        `).join('');
-      }
-      modal.classList.remove('hidden');
+    function closeDaoSummaryModal() {
+      document.getElementById('dao-summary-modal').classList.add('hidden');
     }
 
-    function equipFromArchive(idx, targetSlot) {
-      const item = state.equipArchive[idx];
-      if (!item) return;
-      state.equipped[targetSlot] = { ...item };
-      recalcTotalPower();
-      showToast(`已將【${item.name}】換入${EQUIP_SLOTS[targetSlot]}！`, 'info');
-      closeModal('archive-modal');
-      renderAll();
-    }
-
-    function equipSkillFromArchive(idx) {
-      const sk = state.skillArchive[idx];
-      if (!sk) return;
-      state.equippedSkills[sk.slot] = { ...sk };
-      recalcTotalPower();
-      showToast(`已切換運轉《${sk.name}》！`, 'info');
-      closeModal('archive-modal');
-      renderAll();
-    }
-
-    // ==================== 天道自動存檔 (僅大階層跨越時存檔) ====================
-    const AUTO_SAVE_KEY = 'taichu_auto_major_stage_save_v1';
-    const MANUAL_SAVE_KEY = 'taichu_manual_save_v1';
-
-    function saveAutoSlot() {
-      if (!state) return;
-      try {
-        localStorage.setItem(AUTO_SAVE_KEY, JSON.stringify({
-          savedAt: new Date().toLocaleString(),
-          summary: `${state.daoName}｜${getDisplayStageName()}｜第 ${state.turn} 季`,
-          data: state
-        }));
-      } catch (e) {}
-    }
-
-    function saveManualSlot() {
-      if (!state) return;
-      try {
-        localStorage.setItem(MANUAL_SAVE_KEY, JSON.stringify({
-          savedAt: new Date().toLocaleString(),
-          summary: `${state.daoName}｜${getDisplayStageName()}｜第 ${state.turn} 季`,
-          data: state
-        }));
-        showToast('已寫入手動天道玉簡存檔！', 'info');
-        openSaveModal();
-      } catch (e) {}
-    }
-
-    function loadSlot(key) {
-      try {
-        const raw = localStorage.getItem(key);
-        if (!raw) return;
-        const parsed = JSON.parse(raw);
-        if (parsed && parsed.data) {
-          toggleAutoPlay(true);
-          state = parsed.data;
-          closeModal('save-modal');
-          closeModal('creation-modal');
-          renderAll();
-          showToast(`已讀取存檔：${parsed.summary}`, 'info');
-        }
-      } catch (e) {}
-    }
-
-    function openSaveModal() {
-      const autoRaw = localStorage.getItem(AUTO_SAVE_KEY);
-      const manRaw = localStorage.getItem(MANUAL_SAVE_KEY);
-      const autoObj = autoRaw ? JSON.parse(autoRaw) : null;
-      const manObj = manRaw ? JSON.parse(manRaw) : null;
-
-      document.getElementById('save-slots-body').innerHTML = `
-        <div class="p-3 rounded-2xl bg-slate-950 border border-amber-500/30 flex items-center justify-between gap-2">
-          <div>
-            <div class="font-bold text-amber-300">⚡ 天道大階層自動存檔槽</div>
-            <div class="text-slate-400 mt-0.5">${autoObj ? `${autoObj.summary}（${autoObj.savedAt}）` : '尚無自動存檔'}</div>
-          </div>
-          ${autoObj ? `<button onclick="loadSlot('${AUTO_SAVE_KEY}')" class="px-3 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/50 text-amber-200 font-bold">讀取</button>` : ''}
-        </div>
-
-        <div class="p-3 rounded-2xl bg-slate-950 border border-sky-500/30 flex items-center justify-between gap-2">
-          <div>
-            <div class="font-bold text-sky-300">玉簡手動存檔槽</div>
-            <div class="text-slate-400 mt-0.5">${manObj ? `${manObj.summary}（${manObj.savedAt}）` : '尚無手動存檔'}</div>
-          </div>
-          <div class="flex items-center gap-1.5">
-            <button onclick="saveManualSlot()" class="px-3 py-1.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/35 border border-emerald-400/50 text-emerald-200 font-bold">覆寫存檔</button>
-            ${manObj ? `<button onclick="loadSlot('${MANUAL_SAVE_KEY}')" class="px-3 py-1.5 rounded-xl bg-sky-500/20 hover:bg-sky-500/35 border border-sky-400/50 text-sky-200 font-bold">讀取</button>` : ''}
-          </div>
-        </div>
-      `;
-      document.getElementById('save-modal').classList.remove('hidden');
-    }
-
-    // ==================== 畫面渲染與紀事 ====================
-    function addLog(text) {
-      if (!state) return;
-      state.logs.unshift({ turn: state.turn, text });
-      if (state.logs.length > 80) state.logs.pop();
-    }
-
+    // ==================== 8. UI 渲染與通知 ====================
     function showToast(msg, type = 'info') {
       const container = document.getElementById('toast-container');
       if (!container) return;
       const div = document.createElement('div');
       const styleMap = {
-        info: 'bg-slate-900/95 border-amber-400/60 text-amber-200',
+        info: 'bg-slate-900/95 border-amber-400/50 text-amber-200',
         warn: 'bg-rose-950/95 border-rose-400/60 text-rose-200'
       };
-      div.className = `px-3.5 py-2.5 rounded-xl border text-xs font-semibold shadow-xl backdrop-blur-md transition-all ${styleMap[type] || styleMap.info}`;
+      div.className = `px-3.5 py-2 rounded-xl border text-xs font-semibold shadow-xl transition-all ${styleMap[type] || styleMap.info}`;
       div.textContent = msg;
       container.appendChild(div);
       setTimeout(() => {
         div.style.opacity = '0';
         setTimeout(() => div.remove(), 300);
-      }, 2800);
+      }, 2400);
     }
 
     function renderAll() {
       if (!state) return;
-
-      document.getElementById('ui-dao-name').textContent = state.daoName;
-      document.getElementById('ui-reincarnation-badge').textContent = `第 ${state.reincarnation} 世`;
-      document.getElementById('ui-realm-badge').textContent = REALMS[state.realmIdx].name;
-      document.getElementById('ui-origin-summary').textContent =
-        `背景：${state.bg.name} ｜ 靈根：${state.root.name} ｜ 體質：${state.physique.name}`;
-      document.getElementById('ui-treasure-summary').textContent =
-        `先天至寶：${state.treasure.name}（${state.treasure.desc}）`;
-
       const maxMana = getMaxMana();
       const pct = Math.min(100, Math.floor((state.mana / maxMana) * 100));
-      document.getElementById('ui-stage-name').textContent = getDisplayStageName();
-      document.getElementById('ui-mana-text').textContent = `${state.mana.toLocaleString()} / ${maxMana.toLocaleString()} (${pct}%)`;
+
+      document.getElementById('ui-dao-name').textContent = state.daoName;
+      document.getElementById('ui-realm-badge').textContent = REALMS[state.realmIdx].name;
+      document.getElementById('ui-origin-summary').textContent = `${state.bg.name}｜${state.treasure.name}｜${state.physique.name}｜${state.spiritRoot.name}`;
+      document.getElementById('ui-turn-age').textContent = `第 ${state.turn} 季（${state.age} 歲）`;
+
+      document.getElementById('ui-stage-label').textContent = `${STAGES[state.stageIdx]} 第 ${state.subLayer} 層`;
+      document.getElementById('ui-mana-text').textContent = `${state.mana.toLocaleString()} / ${maxMana.toLocaleString()} 法力`;
       document.getElementById('ui-mana-bar').style.width = `${pct}%`;
+      document.getElementById('ui-lifespan').textContent = `壽元：${state.age} / ${state.lifespan} 載`;
 
-      const seasonName = SEASONS[(state.turn - 1) % 4];
-      const yearNum = Math.floor((state.turn - 1) / 4) + 1;
-      document.getElementById('ui-time-text').textContent =
-        `太初 ${yearNum} 年・${seasonName}（第 ${state.turn} 季）｜ 壽元 ${state.age} / ${state.maxAge} 歲`;
-
-      const btnBreak = document.getElementById('btn-breakthrough');
+      const btBtn = document.getElementById('btn-breakthrough');
       if (state.subLayer >= 10 && state.mana >= maxMana && state.stageIdx < STAGES.length - 1) {
-        btnBreak.classList.remove('hidden');
+        btBtn.classList.remove('hidden');
       } else {
-        btnBreak.classList.add('hidden');
+        btBtn.classList.add('hidden');
       }
 
-      const btnAscend = document.getElementById('btn-ascend');
-      const curRealm = REALMS[state.realmIdx];
-      if (state.realmIdx < REALMS.length - 1 && state.stageIdx >= curRealm.minStageToLeave) {
-        btnAscend.classList.remove('hidden');
+      const ascBtn = document.getElementById('btn-ascend');
+      if (state.realmIdx < REALMS.length - 1 && state.stageIdx >= REALMS[state.realmIdx].minStageToLeave) {
+        ascBtn.classList.remove('hidden');
       } else {
-        btnAscend.classList.add('hidden');
-      }
-
-      if (state.stageIdx >= STAGES.length - 1) {
-        document.getElementById('btn-view-summary').classList.remove('hidden');
+        ascBtn.classList.add('hidden');
       }
 
       document.getElementById('ui-power').textContent = state.power.toLocaleString();
-      document.getElementById('ui-comprehension').textContent = state.comprehension;
-      document.getElementById('ui-currency-label').textContent = curRealm.currency;
+      document.getElementById('ui-currency-label').textContent = REALMS[state.realmIdx].currency;
       document.getElementById('ui-money').textContent = state.money.toLocaleString();
-      document.getElementById('ui-pills').textContent = state.craftInv.pill || 0;
+      document.getElementById('ui-pills').textContent = `${state.pills} 顆`;
 
-      // 先天八藝網格
-      document.getElementById('ui-arts-grid').innerHTML = Object.entries(EIGHT_ARTS_META).map(([k, m]) => {
-        const isPrimary = state.primaryArt === k;
-        return `
-          <div class="rounded-lg p-1.5 border text-center ${
-            isPrimary ? 'bg-amber-500/20 border-amber-400/60 text-amber-200 font-bold' : 'bg-slate-950/70 border-slate-800 text-slate-300'
-          }">
-            <div>${m.name}${isPrimary ? '★' : ''}</div>
-            <div class="text-[11px] text-emerald-300">Lv.${state.arts[k] || 1}</div>
+      document.getElementById('ui-stat-root').textContent = state.root;
+      document.getElementById('ui-stat-insight').textContent = state.insight;
+      document.getElementById('ui-stat-luck').textContent = state.luck;
+      document.getElementById('ui-stat-soul').textContent = state.soul;
+
+      const artMeta = EIGHT_ARTS_META[state.primaryArt];
+      document.getElementById('ui-primary-art-badge').textContent = `主修：${artMeta.name}（Lv.${state.artLevel}）`;
+      document.getElementById('ui-art-product-name').textContent = `${artMeta.productName}（單價 ${getCraftUnitPrice(state.primaryArt)}）`;
+      document.getElementById('ui-art-stock').textContent = state.craftInv[artMeta.productKey] || 0;
+
+      // 道侶與弟子（按 15 大階層換算）
+      document.getElementById('ui-comp-count').textContent = state.companions.length;
+      document.getElementById('ui-companions-list').innerHTML = state.companions.map(c => `
+        <div class="p-2 rounded-xl bg-slate-950/70 border border-pink-500/20 flex items-center justify-between text-xs">
+          <div>
+            <span class="font-bold text-pink-200">${c.name}</span>
+            <span class="text-[10px] text-slate-400 ml-1">(${c.chibi?.name || '仙子'})</span>
           </div>
-        `;
-      }).join('');
+          <span class="px-2 py-0.5 rounded-full bg-pink-500/15 text-pink-300 font-semibold">${levelToStageText(c.totalLevel)}</span>
+        </div>
+      `).join('');
 
-      // 八藝庫存一鍵變現
-      const invEntries = Object.entries(EIGHT_ARTS_META).filter(([, m]) => (state.craftInv[m.productKey] || 0) > 0);
-      document.getElementById('ui-craft-inv').innerHTML = invEntries.length === 0
-        ? `<span class="text-slate-500 text-[11px]">暫無八藝產出庫存，點擊「專心修煉主修」即可煉製變現</span>`
-        : invEntries.map(([, m]) => {
-            const qty = state.craftInv[m.productKey];
-            return `
-              <button onclick="sellCraftItem('${m.productKey}')" class="px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/40 text-amber-200 text-[11px]">
-                💰 售出 ${m.productName} x${qty}
-              </button>
-            `;
-          }).join('');
+      document.getElementById('ui-disc-count').textContent = state.disciples.length;
+      document.getElementById('ui-disciples-list').innerHTML = state.disciples.map(d => `
+        <div class="p-2 rounded-xl bg-slate-950/70 border border-sky-500/20 flex items-center justify-between text-xs">
+          <span class="font-semibold text-sky-200 truncate">${d.name}</span>
+          <span class="text-[11px] text-emerald-300 font-semibold shrink-0">${levelToStageText(d.totalLevel)}</span>
+        </div>
+      `).join('');
 
-      // 隨身法寶裝備
-      document.getElementById('ui-equip-list').innerHTML = Object.entries(EQUIP_SLOTS).map(([k, label]) => {
+      // 裝備與功法
+      document.getElementById('ui-equip-grid').innerHTML = Object.keys(EQUIP_SLOTS).map(k => {
         const eq = state.equipped[k];
         return `
-          <div class="rounded-xl bg-slate-950/75 border border-slate-800 px-2.5 py-2 flex items-center justify-between gap-1">
-            <div>
-              <div class="text-[10px] text-slate-400">${label}</div>
-              <div class="font-semibold text-amber-200">${eq ? `${eq.name} (+${eq.refine || 1})` : '空缺'}</div>
-            </div>
-            ${eq ? `<span class="text-[10px] text-rose-300">+${eq.power}</span>` : ''}
+          <div class="p-2 rounded-xl bg-slate-950/70 border border-slate-800">
+            <div class="text-[10px] text-slate-400">${EQUIP_SLOTS[k]}</div>
+            <div class="font-semibold text-amber-200 truncate mt-0.5">${eq ? `${eq.name}${eq.refine ? ` +${eq.refine}` : ''}` : '未裝備'}</div>
           </div>
         `;
       }).join('');
 
-      // 道藏神通列表
-      document.getElementById('ui-skill-list').innerHTML = Object.entries(SKILL_SLOTS).map(([k, label]) => {
+      document.getElementById('ui-skill-grid').innerHTML = Object.keys(SKILL_SLOTS).map(k => {
         const sk = state.equippedSkills[k];
-        if (!sk) {
-          return `
-            <div class="rounded-xl bg-slate-950/60 border border-slate-800/80 px-2.5 py-1.5 text-slate-500 flex justify-between">
-              <span>${label}：尚未參悟</span>
-            </div>
-          `;
-        }
-        const cost = getSkillStudyCost(sk);
-        const isMax = (sk.level || 1) >= 10;
         return `
-          <div class="rounded-xl bg-slate-950/75 border border-slate-800 px-2.5 py-1.5 flex items-center justify-between gap-2">
-            <div>
-              <span class="text-slate-400">${label}：</span>
-              <span class="font-semibold text-sky-200">《${sk.name}》</span>
-              <span class="text-amber-300 font-bold ml-1">Lv.${sk.level || 1}${isMax ? ' (圓滿)' : ''}</span>
-            </div>
-            ${!isMax ? `
-              <button onclick="studySkill('${k}')" class="px-2 py-0.5 rounded-lg bg-sky-500/20 hover:bg-sky-500/35 border border-sky-400/40 text-sky-200 text-[11px] shrink-0">
-                📖 研習 (${cost.mana}修/${cost.money}石)
-              </button>
-            ` : `<span class="text-[11px] text-emerald-400">返璞歸真</span>`}
+          <div class="p-2 rounded-xl bg-slate-950/70 border border-slate-800 flex items-center justify-between">
+            <span class="text-slate-400">${SKILL_SLOTS[k]}</span>
+            <span class="font-semibold text-emerald-300">${sk ? `《${sk.name}》Lv.${sk.level}` : '未參悟'}</span>
           </div>
         `;
       }).join('');
 
-      // 道侶 (1~3位) 與弟子 (2~10位)
-      document.getElementById('ui-companions-box').innerHTML = state.companions.map(c => `
-        <div class="rounded-xl bg-pink-950/25 border border-pink-500/30 px-2.5 py-1.5 flex items-center justify-between">
-          <div>
-            <span class="font-bold text-pink-200">💞 ${c.name}</span>
-            <span class="text-[11px] text-pink-400 ml-1">(${c.title})</span>
-          </div>
-          <span class="text-amber-200 font-semibold">${format15StageLevel(c.totalLevel)}</span>
-        </div>
-      `).join('');
-
-      document.getElementById('ui-disciples-box').innerHTML = state.disciples.map(d => `
-        <div class="rounded-xl bg-cyan-950/25 border border-cyan-500/30 px-2.5 py-1.5 flex items-center justify-between">
-          <span class="font-semibold text-cyan-200">🎓 ${d.name}</span>
-          <span class="text-emerald-300 text-[11px]">${format15StageLevel(d.totalLevel)}</span>
-        </div>
-      `).join('');
-
-      // 當季六方因果抉擇
+      // 週期提示
       const nextPillTurn = 30 - (state.turn % 30);
-      document.getElementById('ui-cycle-hint').textContent =
-        `距下一次全資賜丹：${nextPillTurn} 季 ｜ 宿敵：${state.nemeses.length} 人`;
-      document.getElementById('ui-nemesis-count').textContent = `宿敵名錄：${state.nemeses.length} 人`;
+      document.getElementById('ui-cycle-hint').textContent = `距下一次全資賜丹：${nextPillTurn} 季`;
 
-      document.getElementById('ui-choices-grid').innerHTML = state.currentChoices.map((c, idx) => `
-        <button onclick="executeSeasonChoice(${idx})"
-          class="text-left p-3 rounded-2xl bg-slate-950/80 hover:bg-slate-800/90 border border-slate-800 hover:border-amber-400/50 transition group">
-          <div class="font-serif-tc font-bold text-sm text-amber-200 group-hover:text-amber-300">${c.title}</div>
-          <div class="text-xs text-slate-400 mt-1">${c.desc}</div>
-        </button>
-      `).join('');
+      // 當季因果抉擇（五選一）
+      document.getElementById('ui-choices-grid').innerHTML = state.currentChoices.map((c, idx) => {
+        const isLastPicked = idx === lastAutoChosenIdx;
+        return `
+          <button onclick="executeSeasonChoice(${idx})"
+            class="text-left p-3 rounded-2xl border transition group ${
+              isLastPicked
+                ? 'bg-amber-500/20 border-amber-400 shadow-lg shadow-amber-500/10'
+                : 'bg-slate-950/80 hover:bg-slate-800/90 border-slate-800 hover:border-amber-400/50'
+            }">
+            <div class="flex items-center justify-between gap-1">
+              <div class="font-serif-tc font-bold text-sm text-amber-200 group-hover:text-amber-300">${idx + 1}. ${c.title}</div>
+              ${isLastPicked ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-400 text-slate-950 font-bold">上季選定</span>' : ''}
+            </div>
+            <div class="text-xs text-slate-400 mt-1">${c.desc}</div>
+          </button>
+        `;
+      }).join('');
 
-      // 太初編年紀事
+      // 編年紀事
       document.getElementById('ui-chronicle-log').innerHTML = state.logs.map(item => `
-        <div class="rounded-xl bg-slate-950/70 border border-slate-800/80 px-3 py-2 text-slate-200 leading-relaxed">
-          <span class="text-amber-400/90 font-semibold mr-1.5">[第 ${item.turn} 季]</span>${item.text}
+        <div class="p-2 rounded-xl bg-slate-950/60 border border-slate-800/70 text-slate-300">
+          <span class="text-amber-400 font-semibold mr-1.5">[第${item.turn}季]</span>${item.text}
         </div>
       `).join('');
     }
 
-    // ==================== 動態圖像化演武畫境 Canvas 引擎 (SD迷你Q版・無稜無角・橫向不斷移動) ====================
+    // ==================== 9. 橫向不斷移動的 SD 迷你 Q 版演武畫境 ====================
     let canvasFxQueue = [];
-    let canvasParticles = [];
     let feedbackStreams = [];
     let activeEnemyGhost = null;
     let sideScrollMilestones = [];
+    let randomRoamingChibis = [];
 
     function triggerCanvasFx(type, label) {
       const colors = {
@@ -1881,31 +1503,39 @@
         color: colors[type] || '#fbbf24',
         life: 1.0
       });
+
+      const encounterStyle = getRandomChibiStyle();
       if (type === 'battle') {
-        activeEnemyGhost = { life: 1.0, label };
+        activeEnemyGhost = { life: 1.0, label, chibi: encounterStyle };
+      } else if (randomRoamingChibis.length < 4) {
+        randomRoamingChibis.push({
+          x: 1.06,
+          yOffset: (Math.random() - 0.5) * 16,
+          chibi: encounterStyle,
+          speed: 0.0045 + Math.random() * 0.0015
+        });
       }
-      // 在橫向捲軸前方生成對應的圓潤奇遇地標
+
       sideScrollMilestones.push({
         x: 1.08,
         type,
-        label
+        label: `${encounterStyle.name}・${label}`
       });
+
       const statusEl = document.getElementById('ui-canvas-status');
-      if (statusEl) statusEl.textContent = `✨ ${label}`;
+      if (statusEl) statusEl.textContent = `✨ 遇見【${encounterStyle.name}】｜${label}`;
     }
 
-    function triggerFeedbackStreamFx(money, mana) {
+    function triggerFeedbackStreamFx() {
       for (let i = 0; i < 6; i++) {
         feedbackStreams.push({
-          fromLeft: i % 2 === 0,
           progress: 0,
-          speed: 0.025 + Math.random() * 0.015,
+          speed: 0.028 + Math.random() * 0.015,
           isGold: i % 2 === 0
         });
       }
     }
 
-    // 繪製圓潤無稜角的雲朵
     function drawRoundCloud(ctx, x, y, r, color) {
       ctx.fillStyle = color;
       ctx.beginPath();
@@ -1917,119 +1547,221 @@
       ctx.fill();
     }
 
-    // SD 迷你 Q 版圓潤角色繪製（大頭圓臉、腮紅、圓滾滾身體、無任何尖銳稜角）
-    function drawSDChibiCharacter(ctx, x, y, scale, robeColor, hairColor, isFemale, stageIdx, tick, isEnemy = false) {
+    function drawChibiFigurineBase(ctx, baseType, tick) {
+      const basePalette = {
+        jade:    ['rgba(52, 211, 153, 0.78)', 'rgba(16, 185, 129, 0.35)'],
+        water:   ['rgba(56, 189, 248, 0.82)', 'rgba(14, 165, 233, 0.35)'],
+        lotus:   ['rgba(251, 191, 36, 0.82)', 'rgba(244, 114, 182, 0.35)'],
+        mist:    ['rgba(226, 232, 240, 0.85)', 'rgba(148, 163, 184, 0.35)'],
+        flame:   ['rgba(251, 146, 60, 0.85)', 'rgba(239, 68, 68, 0.38)'],
+        gold:    ['rgba(253, 224, 71, 0.85)', 'rgba(234, 179, 8, 0.38)'],
+        emerald: ['rgba(45, 212, 191, 0.82)', 'rgba(15, 118, 110, 0.38)'],
+        rock:    ['rgba(168, 162, 158, 0.82)', 'rgba(87, 83, 78, 0.4)'],
+        thunder: ['rgba(192, 132, 252, 0.85)','rgba(126, 34, 206, 0.38)']
+      };
+      const [c1, c2] = basePalette[baseType] || basePalette.jade;
+
+      ctx.fillStyle = c2;
+      ctx.beginPath();
+      ctx.ellipse(0, 22, 17, 5.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      for (let i = -2; i <= 2; i++) {
+        const bx = i * 5.2;
+        const by = 19 - Math.abs(Math.sin(tick * 3 + i)) * 3.5;
+        ctx.fillStyle = c1;
+        ctx.beginPath();
+        ctx.arc(bx, by, 4.5 - Math.abs(i) * 0.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    function drawSDChibiCharacter(ctx, x, y, scale, styleObj, stageIdx, tick, isEnemy = false) {
+      const st = styleObj || Q_CHIBI_50_STYLES[0];
       ctx.save();
-      const hop = Math.abs(Math.sin(tick * 4.5)) * 4.5; // 可愛Q彈小跳躍步態
+      const hop = Math.abs(Math.sin(tick * 4.5)) * 4.5;
       ctx.translate(x, y - hop);
       ctx.scale(scale, scale);
 
-      // 1. 腳下軟綿綿圓弧祥雲
-      drawRoundCloud(ctx, 0, 21 + hop * 0.6, 11, isEnemy ? 'rgba(159, 18, 57, 0.55)' : 'rgba(255, 251, 235, 0.88)');
+      if (st.hairType === 'spider') {
+        drawChibiFigurineBase(ctx, st.base, tick);
+        const abdGrad = ctx.createRadialGradient(-2, 4, 2, 0, 6, 11);
+        abdGrad.addColorStop(0, '#ffffff');
+        abdGrad.addColorStop(1, st.trim);
+        ctx.fillStyle = abdGrad;
+        ctx.beginPath();
+        ctx.arc(0, 6, 9.5, 0, Math.PI * 2);
+        ctx.fill();
 
-      // 2. 背後圓潤長髮 / 雙馬尾
-      const hairSway = Math.sin(tick * 4.5) * 2.5;
-      ctx.fillStyle = hairColor;
-      ctx.beginPath();
-      ctx.arc(-5 + hairSway * 0.4, -5, 11, 0, Math.PI * 2);
-      ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        for (let leg = -1; leg <= 1; leg += 2) {
+          for (let k = 0; k < 3; k++) {
+            const wave = Math.sin(tick * 8 + k) * 1.5;
+            ctx.beginPath();
+            ctx.roundRect(leg * (7 + k * 2), 9 + k * 2 + wave, leg * 5, 3, 1.5);
+            ctx.fill();
+          }
+        }
+        ctx.beginPath();
+        ctx.arc(0, 10, 7.5, 0, Math.PI * 2);
+        ctx.fill();
 
-      // 3. 圓滾滾 Q 版小身體（無稜角圓弧鐘形）
-      const bodyGrad = ctx.createRadialGradient(0, 4, 2, 0, 8, 15);
-      bodyGrad.addColorStop(0, robeColor);
-      bodyGrad.addColorStop(1, isEnemy ? '#4c0519' : '#1e293b');
+        ctx.fillStyle = '#09090b';
+        ctx.beginPath();
+        ctx.arc(-3.2, 10.5, 2.5, 0, Math.PI * 2);
+        ctx.arc(3.2, 10.5, 2.5, 0, Math.PI * 2);
+        ctx.arc(-6.4, 11.2, 1.5, 0, Math.PI * 2);
+        ctx.arc(6.4, 11.2, 1.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(-3.8, 9.7, 0.8, 0, Math.PI * 2);
+        ctx.arc(2.6, 9.7, 0.8, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+        return;
+      }
+
+      drawChibiFigurineBase(ctx, isEnemy ? 'flame' : st.base, tick);
+
+      const hairSway = Math.sin(tick * 4.5) * 3;
+      ctx.fillStyle = st.hair;
+      if (st.hairType === 'ponytail') {
+        ctx.beginPath();
+        ctx.arc(-8 + hairSway * 0.5, -15, 6.5, 0, Math.PI * 2);
+        ctx.arc(-11 + hairSway, -8, 5.2, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (st.hairType === 'long' || st.hairType === 'fox') {
+        ctx.beginPath();
+        ctx.roundRect(-12, -16, 24, 24, 11);
+        ctx.fill();
+      } else if (st.hairType === 'hood') {
+        ctx.fillStyle = st.robe;
+        ctx.beginPath();
+        ctx.arc(0, -13, 14, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      const bodyGrad = ctx.createRadialGradient(0, 3, 2, 0, 8, 15);
+      bodyGrad.addColorStop(0, st.robe);
+      bodyGrad.addColorStop(1, isEnemy ? '#4c0519' : '#0f172a');
       ctx.fillStyle = bodyGrad;
       ctx.beginPath();
       ctx.roundRect(-10, -2, 20, 18, [10, 10, 9, 9]);
       ctx.fill();
 
-      // 圓潤金邊衣領與小腰帶
-      ctx.strokeStyle = '#fde047';
-      ctx.lineWidth = 1.6;
+      ctx.strokeStyle = st.trim;
+      ctx.lineWidth = 1.8;
       ctx.lineCap = 'round';
       ctx.beginPath();
-      ctx.arc(0, -1, 5.5, 0.15 * Math.PI, 0.85 * Math.PI);
+      ctx.arc(0, -1, 5.8, 0.15 * Math.PI, 0.85 * Math.PI);
       ctx.stroke();
 
-      // 擺動的圓滾滾小手（圓球狀）
       const armSwing = Math.sin(tick * 5) * 2.5;
-      ctx.fillStyle = robeColor;
+      ctx.fillStyle = st.robe;
       ctx.beginPath();
       ctx.arc(-11.5, 6 + armSwing, 3.8, 0, Math.PI * 2);
-      ctx.arc(11.5, 6 - armSwing, 3.8, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = st.aura === 'fist' ? '#fbbf24' : st.robe;
+      ctx.beginPath();
+      ctx.arc(11.5, 6 - armSwing, st.aura === 'fist' ? 4.8 : 3.8, 0, Math.PI * 2);
       ctx.fill();
 
-      // 4. SD 比例大圓頭（頭身比約 1:1.1）
       ctx.fillStyle = '#ffedd5';
       ctx.beginPath();
       ctx.arc(0, -13, 11.5, 0, Math.PI * 2);
       ctx.fill();
 
-      // 圓潤劉海
-      ctx.fillStyle = hairColor;
+      if (st.hairType === 'hood') {
+        ctx.strokeStyle = st.trim;
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.arc(0, -13, 12.2, Math.PI * 0.85, Math.PI * 2.15);
+        ctx.stroke();
+      } else {
+        ctx.fillStyle = st.hair;
+        ctx.beginPath();
+        ctx.arc(0, -15.5, 11.6, Math.PI * 1.02, Math.PI * 1.98);
+        ctx.fill();
+      }
+
+      if (st.hairType === 'fox') {
+        ctx.fillStyle = st.hair;
+        ctx.beginPath();
+        ctx.arc(-8.5, -22, 4.5, 0, Math.PI * 2);
+        ctx.arc(8.5, -22, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#fda4af';
+        ctx.beginPath();
+        ctx.arc(-8.5, -21.5, 2.2, 0, Math.PI * 2);
+        ctx.arc(8.5, -21.5, 2.2, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (st.hairType === 'bun' || st.hairType === 'ponytail') {
+        ctx.fillStyle = st.hair;
+        ctx.beginPath();
+        ctx.arc(0, -24.5, 4.4, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = st.trim;
+        ctx.beginPath();
+        ctx.roundRect(-4.5, -23.5, 9, 3, 1.5);
+        ctx.fill();
+      }
+
+      ctx.fillStyle = isEnemy ? '#f43f5e' : st.eye;
       ctx.beginPath();
-      ctx.arc(0, -15, 11.6, Math.PI * 1.05, Math.PI * 1.95);
+      ctx.arc(-4.2, -12.2, 1.9, 0, Math.PI * 2);
+      ctx.arc(4.2, -12.2, 1.9, 0, Math.PI * 2);
       ctx.fill();
 
-      // 軟萌大眼睛（帶高光）與粉嫩腮紅
-      ctx.fillStyle = isEnemy ? '#f43f5e' : '#1e293b';
-      ctx.beginPath();
-      ctx.arc(-4.2, -12.2, 1.8, 0, Math.PI * 2);
-      ctx.arc(4.2, -12.2, 1.8, 0, Math.PI * 2);
-      ctx.fill();
-
-      // 眼睛亮晶晶白點
       ctx.fillStyle = '#ffffff';
       ctx.beginPath();
-      ctx.arc(-4.7, -12.8, 0.7, 0, Math.PI * 2);
-      ctx.arc(3.7, -12.8, 0.7, 0, Math.PI * 2);
+      ctx.arc(-4.8, -12.9, 0.75, 0, Math.PI * 2);
+      ctx.arc(3.6, -12.9, 0.75, 0, Math.PI * 2);
       ctx.fill();
 
-      // 可愛腮紅
       ctx.fillStyle = 'rgba(251, 113, 133, 0.45)';
       ctx.beginPath();
       ctx.ellipse(-6.8, -9.8, 2.2, 1.3, 0, 0, Math.PI * 2);
       ctx.ellipse(6.8, -9.8, 2.2, 1.3, 0, 0, Math.PI * 2);
       ctx.fill();
 
-      // 微笑小嘴
-      ctx.strokeStyle = '#9f1239';
-      ctx.lineWidth = 1.2;
-      ctx.beginPath();
-      ctx.arc(0, -9.5, 2, 0.15 * Math.PI, 0.85 * Math.PI);
-      ctx.stroke();
-
-      // 5. 圓潤髮髻 / 丸子頭飾（無尖角）
-      if (isFemale) {
-        ctx.fillStyle = hairColor;
+      if (st.hairType === 'elder') {
+        ctx.fillStyle = '#f1f5f9';
         ctx.beginPath();
-        ctx.arc(-8.5, -21, 4.2, 0, Math.PI * 2);
-        ctx.arc(8.5, -21, 4.2, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = '#f472b6';
-        ctx.beginPath();
-        ctx.arc(-8.5, -21, 2.2, 0, Math.PI * 2);
-        ctx.arc(8.5, -21, 2.2, 0, Math.PI * 2);
-        ctx.fill();
-      } else {
-        ctx.fillStyle = hairColor;
-        ctx.beginPath();
-        ctx.arc(0, -24.5, 4.5, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = '#fbbf24';
-        ctx.beginPath();
-        ctx.roundRect(-4.5, -23.5, 9, 3.2, 2);
+        ctx.arc(0, -6.5, 4.5, 0, Math.PI);
         ctx.fill();
       }
 
-      // 6. 圓弧境界光環
+      if (st.aura === 'dragon') {
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.85)';
+        ctx.lineWidth = 2.6;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.arc(-14, -4, 7, 0.2 * Math.PI, 1.6 * Math.PI);
+        ctx.stroke();
+      } else if (st.aura === 'orb' || st.aura === 'bottle') {
+        ctx.fillStyle = st.aura === 'orb' ? '#facc15' : '#e2e8f0';
+        ctx.beginPath();
+        ctx.arc(14, 1 - armSwing, 3.4, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (st.aura === 'sword') {
+        ctx.save();
+        ctx.translate(14, 1 - armSwing);
+        ctx.rotate(-0.6);
+        ctx.fillStyle = st.trim;
+        ctx.beginPath();
+        ctx.roundRect(-1.8, -10, 3.6, 13, 1.8);
+        ctx.fill();
+        ctx.restore();
+      }
+
       if (stageIdx >= 1) {
         ctx.save();
         ctx.translate(0, -12);
         ctx.rotate(tick * 0.9);
-        ctx.strokeStyle = stageIdx >= 8 ? 'rgba(253, 224, 71, 0.8)' : 'rgba(56, 189, 248, 0.6)';
-        ctx.lineWidth = 1.6;
-        ctx.lineCap = 'round';
+        ctx.strokeStyle = stageIdx >= 8 ? 'rgba(253, 224, 71, 0.78)' : 'rgba(56, 189, 248, 0.58)';
+        ctx.lineWidth = 1.5;
         ctx.setLineDash([5, 4]);
         ctx.beginPath();
         ctx.arc(0, 0, 16.5, 0, Math.PI * 2);
@@ -2040,219 +1772,125 @@
       ctx.restore();
     }
 
-    function initCanvasEngine() {
+    function initImmortalCanvas() {
       const canvas = document.getElementById('immortal-canvas');
-      const wrapper = document.getElementById('canvas-wrapper');
-      if (!canvas || !wrapper) return;
+      if (!canvas) return;
       const ctx = canvas.getContext('2d');
-
-      for (let i = 0; i < 45; i++) {
-        canvasParticles.push({
-          x: Math.random(),
-          y: Math.random(),
-          r: 1.5 + Math.random() * 2.5,
-          vx: 0.0015 + Math.random() * 0.0025,
-          phase: Math.random() * Math.PI * 2
-        });
-      }
-
-      // 橫向不斷移動的背景浮空圓島與雲朵
-      const scrollingIslands = [
-        { x: 0.2, y: 0.3, r: 28, speed: 0.0011 },
-        { x: 0.6, y: 0.24, r: 22, speed: 0.0008 },
-        { x: 0.92, y: 0.34, r: 32, speed: 0.0013 }
-      ];
-
-      const scrollingClouds = [
-        { x: 0.1, y: 0.18, r: 16, speed: 0.0016 },
-        { x: 0.45, y: 0.14, r: 20, speed: 0.0012 },
-        { x: 0.8, y: 0.2, r: 18, speed: 0.0015 }
-      ];
+      let tick = 0;
 
       function resize() {
+        const rect = canvas.parentElement.getBoundingClientRect();
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        const w = wrapper.clientWidth;
-        const h = wrapper.clientHeight;
-        canvas.width = w * dpr;
-        canvas.height = h * dpr;
+        canvas.width = rect.width * dpr;
+        canvas.height = rect.height * dpr;
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       }
-      window.addEventListener('resize', resize);
       resize();
+      window.addEventListener('resize', resize);
 
-      let tick = 0;
-      let scrollOffset = 0;
-
-      function loop() {
-        tick += 0.024;
-        scrollOffset += 1.6; // 持續橫向捲動速度
-        const w = wrapper.clientWidth;
-        const h = wrapper.clientHeight;
+      function renderLoop() {
+        tick += 0.03;
+        const rect = canvas.parentElement.getBoundingClientRect();
+        const w = rect.width;
+        const h = rect.height;
         const rIdx = state ? state.realmIdx : 0;
         const sIdx = state ? state.stageIdx : 0;
 
-        // 1. 柔和三界漸層天空
-        const grad = ctx.createLinearGradient(0, 0, 0, h);
+        // 1. 柔和漸層天空
+        const sky = ctx.createLinearGradient(0, 0, 0, h);
         if (rIdx === 0) {
-          grad.addColorStop(0, '#071b26');
-          grad.addColorStop(0.55, '#0f394c');
-          grad.addColorStop(1, '#115e59');
+          sky.addColorStop(0, '#071326');
+          sky.addColorStop(0.55, '#112a4a');
+          sky.addColorStop(1, '#183d5d');
         } else if (rIdx === 1) {
-          grad.addColorStop(0, '#180a2e');
-          grad.addColorStop(0.55, '#3b1578');
-          grad.addColorStop(1, '#5b21b6');
+          sky.addColorStop(0, '#1e1035');
+          sky.addColorStop(0.55, '#3b1d63');
+          sky.addColorStop(1, '#4c267a');
         } else {
-          grad.addColorStop(0, '#241404');
-          grad.addColorStop(0.55, '#542005');
-          grad.addColorStop(1, '#92400e');
+          sky.addColorStop(0, '#2a1806');
+          sky.addColorStop(0.55, '#59330c');
+          sky.addColorStop(1, '#78440e');
         }
-        ctx.fillStyle = grad;
+        ctx.fillStyle = sky;
         ctx.fillRect(0, 0, w, h);
 
-        // 圓潤柔光大日 / 滿月
-        const sunX = w * 0.85;
-        const sunY = h * 0.2;
-        const sunGrad = ctx.createRadialGradient(sunX, sunY, 4, sunX, sunY, 42);
-        sunGrad.addColorStop(0, 'rgba(255, 251, 235, 0.95)');
-        sunGrad.addColorStop(0.45, rIdx === 2 ? 'rgba(251, 191, 36, 0.45)' : 'rgba(125, 211, 252, 0.35)');
-        sunGrad.addColorStop(1, 'rgba(253, 224, 71, 0)');
-        ctx.fillStyle = sunGrad;
+        // 2. 圓月/大日
+        const sunX = w * 0.82;
+        const sunY = h * 0.22;
+        const sunGlow = ctx.createRadialGradient(sunX, sunY, 6, sunX, sunY, 48);
+        sunGlow.addColorStop(0, 'rgba(254, 240, 138, 0.92)');
+        sunGlow.addColorStop(0.4, 'rgba(253, 224, 71, 0.35)');
+        sunGlow.addColorStop(1, 'rgba(253, 224, 71, 0)');
+        ctx.fillStyle = sunGlow;
         ctx.beginPath();
-        ctx.arc(sunX, sunY, 42, 0, Math.PI * 2);
+        ctx.arc(sunX, sunY, 48, 0, Math.PI * 2);
         ctx.fill();
 
-        // 2. 橫向不斷飄動的圓潤雲朵與圓弧浮空仙島
-        scrollingClouds.forEach(cl => {
-          cl.x -= cl.speed;
-          if (cl.x < -0.15) cl.x = 1.15;
-          drawRoundCloud(ctx, cl.x * w, cl.y * h, cl.r, 'rgba(255, 255, 255, 0.14)');
-        });
-
-        scrollingIslands.forEach(isl => {
-          isl.x -= isl.speed;
-          if (isl.x < -0.15) isl.x = 1.15;
-          const ix = isl.x * w;
-          const iy = isl.y * h + Math.sin(tick + isl.x * 5) * 3;
-          // 圓潤半圓碗狀浮空仙島（完全無尖角）
-          ctx.fillStyle = rIdx === 2 ? 'rgba(146, 64, 14, 0.7)' : 'rgba(30, 41, 59, 0.75)';
-          ctx.beginPath();
-          ctx.arc(ix, iy, isl.r, 0, Math.PI, false);
-          ctx.fill();
-
-          // 圓潤草坡頂蓋
-          ctx.fillStyle = rIdx === 2 ? '#f59e0b' : '#10b981';
-          ctx.beginPath();
-          ctx.roundRect(ix - isl.r, iy - 4, isl.r * 2, 8, 4);
-          ctx.fill();
-        });
-
-        // 3. 橫向連續滾動的圓弧波浪遠山（無任何尖銳山峰稜角）
-        ctx.fillStyle = rIdx === 0 ? 'rgba(13, 148, 136, 0.28)' : rIdx === 1 ? 'rgba(126, 34, 206, 0.28)' : 'rgba(217, 119, 6, 0.28)';
+        // 3. 橫向不斷滾動的圓弧波浪遠山
+        ctx.fillStyle = rIdx === 0 ? 'rgba(15, 42, 70, 0.7)' : rIdx === 1 ? 'rgba(46, 22, 82, 0.7)' : 'rgba(66, 36, 10, 0.7)';
         ctx.beginPath();
         ctx.moveTo(0, h);
-        for (let x = 0; x <= w + 20; x += 12) {
-          const wx = x + scrollOffset * 0.45;
-          const y = h * 0.68 + Math.sin(wx * 0.012) * 18 + Math.cos(wx * 0.022) * 10;
-          ctx.lineTo(x, y);
+        for (let sx = 0; sx <= w + 40; sx += 20) {
+          const hillH = Math.sin((sx + tick * 28) * 0.012) * 18 + Math.cos((sx + tick * 28) * 0.025) * 10;
+          ctx.lineTo(sx, h * 0.68 - hillH);
         }
         ctx.lineTo(w, h);
         ctx.closePath();
         ctx.fill();
 
-        // 近景橫向滾動青翠仙途大道（圓潤丘陵波浪）
-        ctx.fillStyle = rIdx === 0 ? 'rgba(6, 95, 70, 0.55)' : rIdx === 1 ? 'rgba(76, 29, 149, 0.55)' : 'rgba(146, 64, 14, 0.55)';
-        ctx.beginPath();
-        ctx.moveTo(0, h);
-        for (let x = 0; x <= w + 20; x += 10) {
-          const wx = x + scrollOffset * 1.1;
-          const y = h * 0.8 + Math.sin(wx * 0.018) * 9;
-          ctx.lineTo(x, y);
+        // 4. 橫向滾動軟綿綿雲朵
+        for (let c = 0; c < 5; c++) {
+          const cx = w - (((tick * 35 + c * (w / 4.2)) % (w + 140)) - 70);
+          const cy = h * (0.2 + (c % 3) * 0.14);
+          drawRoundCloud(ctx, cx, cy, 14 + (c % 2) * 5, 'rgba(255, 255, 255, 0.14)');
         }
-        ctx.lineTo(w, h);
-        ctx.closePath();
+
+        // 5. 橫向滾動圓弧仙途大地與靈氣草叢
+        const groundY = h * 0.78;
+        ctx.fillStyle = rIdx === 0 ? '#0d332d' : rIdx === 1 ? '#291a4a' : '#42280b';
+        ctx.beginPath();
+        ctx.roundRect(-10, groundY, w + 20, h - groundY + 10, [24, 24, 0, 0]);
         ctx.fill();
 
-        // 沿地面橫向不斷移動的圓潤靈石陣樁與仙花光球
-        const spacing = 110;
-        const firstMarker = -(scrollOffset * 1.35) % spacing;
-        for (let mx = firstMarker; mx < w + spacing; mx += spacing) {
-          const my = h * 0.81 + Math.sin((mx + scrollOffset * 1.1) * 0.018) * 8;
-          // 圓潤小石燈 / 仙草球
-          ctx.fillStyle = 'rgba(253, 224, 71, 0.35)';
+        for (let b = 0; b < 9; b++) {
+          const bx = w - (((tick * 95 + b * (w / 8)) % (w + 60)) - 30);
+          ctx.fillStyle = rIdx === 0 ? '#10b981' : rIdx === 1 ? '#a855f7' : '#f59e0b';
           ctx.beginPath();
-          ctx.arc(mx, my - 4, 6, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.fillStyle = '#fde047';
-          ctx.beginPath();
-          ctx.arc(mx, my - 4, 2.5, 0, Math.PI * 2);
+          ctx.arc(bx, groundY + 3, 7, Math.PI, Math.PI * 2);
+          ctx.arc(bx + 7, groundY + 3, 5, Math.PI, Math.PI * 2);
           ctx.fill();
         }
 
-        // 4. 橫向飄過的靈氣泡泡光點
-        canvasParticles.forEach(p => {
-          p.x -= p.vx;
-          if (p.x < 0) { p.x = 1; p.y = 0.15 + Math.random() * 0.7; }
-          const px = p.x * w;
-          const py = p.y * h + Math.sin(tick * 2 + p.phase) * 6;
-          ctx.fillStyle = rIdx === 2 ? 'rgba(253, 224, 71, 0.65)' : 'rgba(186, 230, 253, 0.65)';
-          ctx.beginPath();
-          ctx.arc(px, py, p.r, 0, Math.PI * 2);
-          ctx.fill();
-        });
-
-        // 5. 橫向行進的奇遇事件圓潤氣泡路標
+        // 6. 沿途奇遇地標氣泡
         for (let i = sideScrollMilestones.length - 1; i >= 0; i--) {
-          const ms = sideScrollMilestones[i];
-          ms.x -= 0.0045;
-          if (ms.x < -0.15) {
+          const m = sideScrollMilestones[i];
+          m.x -= 0.0055;
+          if (m.x < -0.15) {
             sideScrollMilestones.splice(i, 1);
             continue;
           }
-          const mx = ms.x * w;
-          const my = h * 0.38 + Math.sin(tick * 2 + i) * 5;
-          ctx.save();
-          ctx.fillStyle = 'rgba(15, 23, 42, 0.78)';
-          ctx.strokeStyle = 'rgba(251, 191, 36, 0.7)';
-          ctx.lineWidth = 1.5;
+          const mx = m.x * w;
+          const my = groundY - 46;
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
           ctx.beginPath();
-          ctx.roundRect(mx - 44, my - 12, 88, 24, 12);
+          ctx.roundRect(mx - 48, my - 12, 96, 22, 11);
           ctx.fill();
+          ctx.strokeStyle = 'rgba(251, 191, 36, 0.6)';
+          ctx.lineWidth = 1.2;
           ctx.stroke();
 
-          ctx.font = 'bold 10px "Noto Serif TC", sans-serif';
-          ctx.fillStyle = '#fef08a';
+          ctx.font = '10px "Noto Serif TC", sans-serif';
+          ctx.fillStyle = '#fde047';
           ctx.textAlign = 'center';
-          ctx.fillText(ms.label.slice(0, 8), mx, my + 3.5);
-          ctx.restore();
+          ctx.fillText(m.label.slice(0, 11), mx, my + 3);
         }
 
-        // 6. SD 迷你仙途隊伍（橫向並肩御雲前進，主角領頭在偏右前方，道侶與弟子緊隨在後）
-        const leadX = w * 0.58;
-        const leadY = h * 0.62;
+        // 7. 繪製主角、道侶(1~3位)與門下弟子(2~10位) SD 迷你 Q 版橫向漫步隊伍
+        const leadX = w * 0.62;
+        const leadY = groundY - 18;
 
-        // 環繞主角的圓潤迷你小飛劍（無尖角圓弧膠囊劍形）
-        const swords = Math.min(8, 2 + Math.floor(sIdx / 1.5));
-        for (let s = 0; s < swords; s++) {
-          const ang = tick * 1.6 + (s * Math.PI * 2) / swords;
-          const sx = leadX + Math.cos(ang) * 44;
-          const sy = leadY - 6 + Math.sin(ang) * 14;
-          ctx.save();
-          ctx.translate(sx, sy);
-          ctx.rotate(ang + Math.PI / 2);
-          ctx.fillStyle = '#fef08a';
-          ctx.beginPath();
-          ctx.roundRect(-2.2, -7, 4.4, 13, 2.2);
-          ctx.fill();
-          ctx.fillStyle = '#f59e0b';
-          ctx.beginPath();
-          ctx.roundRect(-4.5, 2, 9, 2.4, 1.2);
-          ctx.fill();
-          ctx.restore();
-        }
-
-        // 繪製主角 SD 迷你 Q 版人物
-        const mainRobe = rIdx === 2 ? '#f59e0b' : rIdx === 1 ? '#9333ea' : '#0ea5e9';
-        drawSDChibiCharacter(ctx, leadX, leadY, 1.15, mainRobe, '#1e293b', false, sIdx, tick, false);
+        const heroChibi = state ? state.heroStyle : Q_CHIBI_50_STYLES[0];
+        drawSDChibiCharacter(ctx, leadX, leadY, 1.18, heroChibi, sIdx, tick, false);
         if (state) {
           ctx.font = 'bold 11px "Noto Serif TC", sans-serif';
           ctx.fillStyle = '#fef08a';
@@ -2260,12 +1898,11 @@
           ctx.fillText(`${state.daoName}・${STAGES[sIdx]}`, leadX, leadY + 37);
         }
 
-        // 繪製緊隨在主角身後的 SD 迷你道侶群 (1~3位) 與門下弟子群 (2~10位)
         if (state) {
           state.companions.forEach((c, idx) => {
             const ox = leadX - 48 - idx * 34;
             const oy = leadY + 3;
-            drawSDChibiCharacter(ctx, ox, oy, 0.88, '#ec4899', '#3b0764', true, Math.floor((c.totalLevel - 1) / 10), tick + idx * 0.7, false);
+            drawSDChibiCharacter(ctx, ox, oy, 0.9, c.chibi || Q_CHIBI_50_STYLES[3], Math.floor((c.totalLevel - 1) / 10), tick + idx * 0.7, false);
             ctx.font = '10px "Noto Serif TC", sans-serif';
             ctx.fillStyle = '#fbcfe8';
             ctx.textAlign = 'center';
@@ -2278,7 +1915,8 @@
             const dx = followerStartX - d * 26;
             if (dx < 20) break;
             const dy = leadY + 6 + (d % 2) * 5;
-            drawSDChibiCharacter(ctx, dx, dy, 0.72, '#10b981', '#0f172a', d % 2 === 1, Math.floor((state.disciples[d].totalLevel - 1) / 10), tick + d * 0.5, false);
+            const dStyle = state.disciples[d].chibi || Q_CHIBI_50_STYLES[(d + 1) % Q_CHIBI_50_STYLES.length];
+            drawSDChibiCharacter(ctx, dx, dy, 0.75, dStyle, Math.floor((state.disciples[d].totalLevel - 1) / 10), tick + d * 0.5, false);
           }
           if (state.disciples.length > 0) {
             ctx.font = '10px "Noto Serif TC", sans-serif';
@@ -2288,27 +1926,43 @@
           }
         }
 
-        // 7. 每季反哺圓潤愛心/金幣流光 (從後方隊伍飛向領頭主角)
+        // 8. 沿途隨機跳出登場的 50 款 Q 版修仙公仔路人／奇遇靈寵
+        for (let i = randomRoamingChibis.length - 1; i >= 0; i--) {
+          const rc = randomRoamingChibis[i];
+          rc.x -= rc.speed;
+          if (rc.x < -0.1) {
+            randomRoamingChibis.splice(i, 1);
+            continue;
+          }
+          const rx = rc.x * w;
+          const ry = leadY + rc.yOffset;
+          drawSDChibiCharacter(ctx, rx, ry, 0.92, rc.chibi, sIdx, tick + i * 1.1, false);
+          ctx.font = '9px "Noto Serif TC", sans-serif';
+          ctx.fillStyle = '#e0f2fe';
+          ctx.textAlign = 'center';
+          ctx.fillText(rc.chibi.name, rx, ry + 30);
+        }
+
+        // 9. 每季反哺金藍靈光流向主角
         for (let i = feedbackStreams.length - 1; i >= 0; i--) {
-          const st = feedbackStreams[i];
-          st.progress += st.speed;
-          if (st.progress >= 1) {
+          const fs = feedbackStreams[i];
+          fs.progress += fs.speed;
+          if (fs.progress >= 1) {
             feedbackStreams.splice(i, 1);
             continue;
           }
-          const startX = leadX - 75;
-          const startY = leadY + 4;
-          const curX = startX + (leadX - startX) * st.progress;
-          const curY = startY + (leadY - 8 - startY) * st.progress - Math.sin(st.progress * Math.PI) * 24;
-          ctx.fillStyle = st.isGold ? '#fbbf24' : '#38bdf8';
+          const startX = leadX - 95;
+          const curX = startX + (leadX - startX) * fs.progress;
+          const curY = leadY - Math.sin(fs.progress * Math.PI) * 28;
+          ctx.fillStyle = fs.isGold ? '#fde047' : '#38bdf8';
           ctx.beginPath();
-          ctx.arc(curX, curY, 3.6, 0, Math.PI * 2);
+          ctx.arc(curX, curY, 4.2, 0, Math.PI * 2);
           ctx.fill();
         }
 
-        // 8. 前方出現的 Q 版圓潤宿敵攔路
+        // 10. 前方出現的 Q 版圓潤宿敵攔路
         if (activeEnemyGhost) {
-          activeEnemyGhost.life -= 0.014;
+          activeEnemyGhost.life -= 0.015;
           if (activeEnemyGhost.life <= 0) {
             activeEnemyGhost = null;
           } else {
@@ -2316,10 +1970,9 @@
             ctx.globalAlpha = Math.min(1, activeEnemyGhost.life * 1.4);
             const ex = leadX + 78;
             const ey = leadY - 2;
-            drawSDChibiCharacter(ctx, ex, ey, 1.0, '#e11d48', '#18181b', false, sIdx, tick * 1.8, true);
-            // 圓頭能量光波對撞
+            drawSDChibiCharacter(ctx, ex, ey, 1.02, activeEnemyGhost.chibi || Q_CHIBI_50_STYLES[31], sIdx, tick * 1.8, true);
             ctx.strokeStyle = '#fb7185';
-            ctx.lineWidth = 3;
+            ctx.lineWidth = 4;
             ctx.lineCap = 'round';
             ctx.beginPath();
             ctx.moveTo(leadX + 18, leadY - 8);
@@ -2329,38 +1982,31 @@
           }
         }
 
-        // 9. 圓潤特效光環與浮動文字
+        // 11. 浮動圓潤戰報徽章
         for (let i = canvasFxQueue.length - 1; i >= 0; i--) {
           const fx = canvasFxQueue[i];
-          fx.life -= 0.016;
+          fx.life -= 0.022;
           if (fx.life <= 0) {
             canvasFxQueue.splice(i, 1);
             continue;
           }
           ctx.save();
-          ctx.globalAlpha = Math.max(0, fx.life);
-          ctx.strokeStyle = fx.color;
-          ctx.lineWidth = 2.5;
-          ctx.beginPath();
-          ctx.arc(leadX, leadY - 6, (1 - fx.life) * 65 + 16, 0, Math.PI * 2);
-          ctx.stroke();
-
-          ctx.font = 'bold 13px "Noto Serif TC", sans-serif';
+          ctx.globalAlpha = Math.min(1, fx.life * 1.5);
+          ctx.font = 'bold 12px "Noto Serif TC", sans-serif';
           ctx.fillStyle = fx.color;
           ctx.textAlign = 'center';
-          ctx.fillText(fx.label, leadX, leadY - 42 - (1 - fx.life) * 22);
+          ctx.fillText(fx.label, leadX, leadY - 42 - (1 - fx.life) * 24);
           ctx.restore();
         }
 
-        requestAnimationFrame(loop);
+        requestAnimationFrame(renderLoop);
       }
-      requestAnimationFrame(loop);
+      renderLoop();
     }
 
-    // ==================== 網頁載入啟動 ====================
     window.onload = function () {
       rollAllRandomPool();
-      initCanvasEngine();
+      initImmortalCanvas();
     };
   </script>
 </body>

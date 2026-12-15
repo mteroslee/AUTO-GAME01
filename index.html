@@ -1128,37 +1128,7 @@
 
     // ==================== 5. 每季時間流轉與週期里程碑 ====================
     function advanceSeasonMilestones() {
-      state.turn += 1;
-      if (state.turn % 4 === 0) state.age += 1;
-
-      // 道侶 (1~3位) 與弟子 (2~10位) 每季自動反哺靈石與修為
-      let feedbackMoney = 0;
-      let feedbackMana = 0;
-      state.companions.forEach(c => {
-        const sIdx = Math.floor((c.totalLevel - 1) / 10);
-        feedbackMoney += Math.floor(15 * Math.pow(1.8, sIdx));
-        feedbackMana += Math.floor(10 * Math.pow(1.9, sIdx));
-      });
-      state.disciples.forEach(d => {
-        const sIdx = Math.floor((d.totalLevel - 1) / 10);
-        feedbackMoney += Math.floor(8 * Math.pow(1.7, sIdx));
-        feedbackMana += Math.floor(6 * Math.pow(1.8, sIdx));
-      });
-      if (feedbackMoney > 0 || feedbackMana > 0) {
-        state.money += feedbackMoney;
-        gainMana(feedbackMana);
-        triggerFeedbackStreamFx(feedbackMoney, feedbackMana);
-      }
-
-      // 隨機遊歷有機率自動結緣道侶（最多3位）或招收弟子（最多10位）
-      if (state.turn % 35 === 0 && state.companions.length < 3 && Math.random() < 0.55) {
-        marryNewCompanion();
-      }
-      if (state.turn % 25 === 0 && state.disciples.length < 10 && Math.random() < 0.65) {
-        recruitDisciple();
-      }
-
-      // 每 30 回合：把全部的錢換成靈丹交給道侶與弟子提升等級
+      // 每 30 回合：把全部的錢換成靈丹交給道侶與弟子提升等級（超過主角修為則壓境並將溢出資源灌回主角）
       if (state.turn % 30 === 0 && state.money > 0) {
         const spent = state.money;
         const pillPrice = Math.max(10, Math.floor(20 * Math.pow(1.6, state.stageIdx)));
@@ -1167,33 +1137,63 @@
         const targets = [...state.companions, ...state.disciples];
         if (targets.length > 0) {
           const lvGain = Math.max(1, Math.min(8, Math.ceil(boughtPills / targets.length)));
+          const overflowBag = { excessLevels: 0 };
           targets.forEach(t => {
-            t.totalLevel = Math.min(150, t.totalLevel + lvGain);
+            t.totalLevel = t.totalLevel + lvGain;
+            clampFollowerLevelAndOverflow(t, overflowBag);
           });
-          addLog(`💊 【第 ${state.turn} 季・全資賜丹】耗盡全部 ${spent} 靈石兌換 ${boughtPills} 顆培元靈丹，全數分賜道侶與弟子，眾人境界齊升 +${lvGain} 層！`);
-          triggerCanvasFx('pill', `全資換丹賜予 (+${lvGain}層)`);
+          if (overflowBag.excessLevels > 0) {
+            const backMana = Math.floor(overflowBag.excessLevels * 32 * Math.pow(2.3, state.stageIdx));
+            const backMoney = Math.floor(overflowBag.excessLevels * pillPrice * 1.1);
+            state.money += backMoney;
+            gainMana(backMana);
+            addLog(`💊 【第 ${state.turn} 季・全資賜丹＆壓境反哺】耗盡 ${spent} 靈石換 ${boughtPills} 顆靈丹賜予眾人，達標者自動壓境不越師尊，將溢出 ${overflowBag.excessLevels} 層藥力全數灌回你體內（法力 +${backMana}、靈石 +${backMoney}）！`);
+            triggerCanvasFx('pill', `壓境反哺：修為+${backMana}`);
+          } else {
+            addLog(`💊 【第 ${state.turn} 季・全資賜丹】耗盡全部 ${spent} 靈石兌換 ${boughtPills} 顆培元靈丹，全數分賜道侶與弟子，眾人境界齊升 +${lvGain} 層！`);
+            triggerCanvasFx('pill', `全資換丹賜予 (+${lvGain}層)`);
+          }
         }
       }
 
-      // 每 40 回合：與道侶雙修一次
+      // 每 40 回合：與道侶雙修一次（道侶超過主角修為則停下並灌回修為靈石）
       if (state.turn % 40 === 0 && state.companions.length > 0) {
+        const overflowBag = { excessLevels: 0 };
         state.companions.forEach(c => {
-          c.totalLevel = Math.min(150, c.totalLevel + 2);
+          c.totalLevel = c.totalLevel + 2;
+          clampFollowerLevelAndOverflow(c, overflowBag);
           c.affinity = Math.min(100, (c.affinity || 80) + 5);
         });
-        const dualMana = Math.floor(45 * Math.pow(2.3, state.stageIdx));
+        const extraMana = overflowBag.excessLevels * Math.floor(28 * Math.pow(2.3, state.stageIdx));
+        const extraMoney = overflowBag.excessLevels * Math.floor(40 * Math.pow(1.9, state.stageIdx));
+        const dualMana = Math.floor(45 * Math.pow(2.3, state.stageIdx)) + extraMana;
+        state.money += extraMoney;
         gainMana(dualMana);
-        addLog(`💞 【第 ${state.turn} 季・陰陽雙修】與 ${state.companions.length} 位道侶共參雙修大法，道侶皆升 2 層，自身修為精進 +${dualMana}！`);
+        if (overflowBag.excessLevels > 0) {
+          addLog(`💞 【第 ${state.turn} 季・陰陽雙修＆元陰反哺】道侶已追平你之境界遂自動壓境，將溢出雙修靈元全數灌注回你身上（修為 +${dualMana}、靈石 +${extraMoney}）！`);
+        } else {
+          addLog(`💞 【第 ${state.turn} 季・陰陽雙修】與 ${state.companions.length} 位道侶共參雙修大法，道侶皆升 2 層，自身修為精進 +${dualMana}！`);
+        }
         triggerCanvasFx('dual', `與道侶雙修 +${dualMana}`);
       }
 
-      // 每 50 回合：關心一次弟子修為 + 更新一次功法
+      // 每 50 回合：關心一次弟子修為 + 更新一次功法（弟子超過主角修為則停下並灌回修為靈石）
       if (state.turn % 50 === 0) {
         if (state.disciples.length > 0) {
+          const overflowBag = { excessLevels: 0 };
           state.disciples.forEach(d => {
-            d.totalLevel = Math.min(150, d.totalLevel + 2);
+            d.totalLevel = d.totalLevel + 2;
+            clampFollowerLevelAndOverflow(d, overflowBag);
           });
-          addLog(`🎓 【第 ${state.turn} 季・師尊傳道】悉心關心並指點門下 ${state.disciples.length} 位弟子修為，全體弟子境界提升 +2 層！`);
+          if (overflowBag.excessLevels > 0) {
+            const discMana = overflowBag.excessLevels * Math.floor(25 * Math.pow(2.3, state.stageIdx));
+            const discMoney = overflowBag.excessLevels * Math.floor(35 * Math.pow(1.9, state.stageIdx));
+            state.money += discMoney;
+            gainMana(discMana);
+            addLog(`🎓 【第 ${state.turn} 季・師尊傳道＆弟子反哺】門下弟子已追平你之修為自動壓境，將溢出悟道靈元盡數敬獻反哺師尊（修為 +${discMana}、靈石 +${discMoney}）！`);
+          } else {
+            addLog(`🎓 【第 ${state.turn} 季・師尊傳道】悉心關心並指點門下 ${state.disciples.length} 位弟子修為，全體弟子境界提升 +2 層！`);
+          }
         }
         const sSlotKeys = Object.keys(SKILL_SLOTS);
         const emptySlot = sSlotKeys.find(k => !state.equippedSkills[k]) || sSlotKeys[(state.turn / 50) % sSlotKeys.length | 0];
